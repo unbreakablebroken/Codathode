@@ -21,14 +21,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script>
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.documentElement.classList.add('splash-active');
-    } else {
-      document.documentElement.classList.add('splash-active', 'splash-reduced');
-    }
+    (function(){
+      try{
+        var skip=localStorage.getItem('codathode_skip_splash');
+        var seen=sessionStorage.getItem('codathode_splash_seen')==='1';
+        if(skip==='on'||(skip==='session'&&seen))return;
+      }catch(e){}
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('splash-active');
+      } else {
+        document.documentElement.classList.add('splash-active', 'splash-reduced');
+      }
+    })();
   </script>
   <script>
-    (function(){try{var t=localStorage.getItem('codathode_theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light'||t==='green')?t:'green');}catch(e){}})();
+    (function(){try{var t=localStorage.getItem('codathode_theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light'||t==='green'||t==='amber'||t==='contrast')?t:'green');if(localStorage.getItem('codathode_density')==='compact')document.documentElement.setAttribute('data-density','compact');}catch(e){}})();
   </script>
   <link rel="stylesheet" href="codathode-shell.css" />
   <script src="codathode-shell.js" defer></script>
@@ -552,7 +559,8 @@
     .tool-card-bottom {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
+      gap: 6px;
       border-top: 1px solid var(--ct-surface-hover, rgba(216, 242, 222, 0.09));
       padding-top: 10px;
       font-size: 0.6875rem;
@@ -560,6 +568,10 @@
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--ct-text, #D8F2DE);
+    }
+
+    .tool-card-bottom > span:first-child {
+      margin-right: auto;
     }
 
     .tool-card:hover .tool-arrow {
@@ -1167,7 +1179,7 @@
     <div class="splash-chrome">
       <div class="splash-topbar">
         <span class="splash-wordmark">CODA<span class="faded">THODE.</span></span>
-        <span class="splash-meta">65 CLIENT-SIDE UTILITIES</span>
+        <span class="splash-meta">73 CLIENT-SIDE UTILITIES</span>
       </div>
 
       <div class="splash-center">
@@ -1213,7 +1225,7 @@
           <div class="splash-progress-track-wrap">
             <div class="splash-status-row">
               <span class="splash-tool-ticker" id="splash-ticker">QR CODE GENERATOR</span>
-              <span id="splash-count">01 / 65</span>
+              <span id="splash-count">01 / 73</span>
             </div>
             <div class="splash-track">
               <div class="splash-track-fill" id="splash-track-fill"></div>
@@ -1239,7 +1251,7 @@
         <span>SEARCH</span>
         <span class="header-cmd-kbd" id="header-cmd-kbd">CTRL+K</span>
       </button>
-      <span class="header-badge">65 TOOLS</span>
+      <span class="header-badge">73 TOOLS</span>
     </nav>
   </header>
 
@@ -1257,13 +1269,13 @@
         INTENTION.
       </h1>
       <p class="hero-sub">
-        A bespoke collection of sixty-five focused, high-precision web utilities. Zero tracking, zero telemetry, zero latency. Built strictly for local client-side execution.
+        A bespoke collection of seventy-three focused, high-precision web utilities. Zero tracking, zero telemetry, zero latency. Built strictly for local client-side execution.
       </p>
     </div>
 
     <div class="section-bar">
       <span>ORGANIZED BY USE CASE</span>
-      <span id="home-section-count">6 CATEGORIES · 65 TOOLS</span>
+      <span id="home-section-count">6 CATEGORIES · 73 TOOLS</span>
     </div>
 
     <div class="home-search-wrap">
@@ -1276,8 +1288,8 @@
           type="search"
           id="home-instant-search"
           class="home-search-input"
-          placeholder="Instant filter by name, category, or keyword (e.g. JSON, password, PDF, bezier, sitemap)..."
-          aria-label="Filter all 65 tools"
+          placeholder="Instant filter by name, category, or keyword (e.g. JSON, EXIF, cron, SQL, scratchpad)..."
+          aria-label="Filter all 73 tools"
           autocomplete="off"
           spellcheck="false"
         />
@@ -1287,15 +1299,15 @@
         </div>
       </div>
       <div class="home-search-meta">
-        <span id="home-search-status">SHOWING ALL 65 UTILITIES</span>
+        <span id="home-search-status">SHOWING ALL 73 UTILITIES</span>
         <span>PRESS ENTER TO LAUNCH TOP MATCH</span>
       </div>
     </div>
 
     <div id="home-search-empty" class="home-search-empty" role="status">
       <span class="home-search-empty-title">No utilities matched your query</span>
-      <span class="home-search-empty-sub">Try terms like &ldquo;JSON&rdquo;, &ldquo;password&rdquo;, &ldquo;hash&rdquo;, &ldquo;sitemap&rdquo;, or &ldquo;PDF&rdquo;.</span>
-      <button type="button" id="home-search-reset" class="home-search-reset-btn">SHOW ALL 65 TOOLS</button>
+      <span class="home-search-empty-sub">Try terms like &ldquo;JSON&rdquo;, &ldquo;EXIF&rdquo;, &ldquo;cron&rdquo;, &ldquo;SQL&rdquo;, or &ldquo;scratchpad&rdquo;.</span>
+      <button type="button" id="home-search-reset" class="home-search-reset-btn">SHOW ALL 73 TOOLS</button>
     </div>
 
     <nav class="category-jumpbar" aria-label="Tool categories">
@@ -1317,7 +1329,7 @@
           <h2 class="group-title">Text &amp; Writing</h2>
           <span class="group-subtitle">Case formatting, analysis, cleanup, and placeholder text</span>
         </div>
-        <span class="group-count">11 TOOLS</span>
+        <span class="group-count">12 TOOLS</span>
       </div>
 
       <div class="tools-grid">
@@ -1485,6 +1497,21 @@
             <span class="tool-arrow">→</span>
           </div>
         </a>
+
+        <a href="scratchpad.html" class="tool-card">
+          <div>
+            <div class="tool-card-top">
+              <span class="tool-number">TOOL / 073</span>
+              <span class="tool-category">VAULT</span>
+            </div>
+            <h3 class="tool-title">Local Scratchpad Vault</h3>
+            <p class="tool-desc">Multi-tab persistent notes &amp; code snippet workspace stored offline in localStorage.</p>
+          </div>
+          <div class="tool-card-bottom">
+            <span>LAUNCH</span>
+            <span class="tool-arrow">→</span>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -1498,7 +1525,7 @@
           <h2 class="group-title">Calculators &amp; Finance</h2>
           <span class="group-subtitle">Everyday math, loans, savings, dates, and health metrics</span>
         </div>
-        <span class="group-count">10 TOOLS</span>
+        <span class="group-count">11 TOOLS</span>
       </div>
 
       <div class="tools-grid">
@@ -1651,6 +1678,21 @@
             <span class="tool-arrow">→</span>
           </div>
         </a>
+
+        <a href="programmer-calc.html" class="tool-card">
+          <div>
+            <div class="tool-card-top">
+              <span class="tool-number">TOOL / 069</span>
+              <span class="tool-category">BITWISE</span>
+            </div>
+            <h3 class="tool-title">Programmer &amp; Bitwise Calc</h3>
+            <p class="tool-desc">Convert Hex, Dec, Oct, Bin with interactive 32-bit toggles and bitwise operations.</p>
+          </div>
+          <div class="tool-card-bottom">
+            <span>LAUNCH</span>
+            <span class="tool-arrow">→</span>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -1664,7 +1706,7 @@
           <h2 class="group-title">Developer &amp; Code</h2>
           <span class="group-subtitle">Data serialization, markup escaping, and binary encoding</span>
         </div>
-        <span class="group-count">15 TOOLS</span>
+        <span class="group-count">18 TOOLS</span>
       </div>
 
       <div class="tools-grid">
@@ -1892,6 +1934,51 @@
             <span class="tool-arrow">→</span>
           </div>
         </a>
+
+        <a href="cron-builder.html" class="tool-card">
+          <div>
+            <div class="tool-card-top">
+              <span class="tool-number">TOOL / 067</span>
+              <span class="tool-category">SCHEDULE</span>
+            </div>
+            <h3 class="tool-title">Cron Expression Builder</h3>
+            <p class="tool-desc">Build 5-field cron schedules with plain-English explanations and next 10 runs.</p>
+          </div>
+          <div class="tool-card-bottom">
+            <span>LAUNCH</span>
+            <span class="tool-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="yaml-json-toml.html" class="tool-card">
+          <div>
+            <div class="tool-card-top">
+              <span class="tool-number">TOOL / 068</span>
+              <span class="tool-category">CONFIG</span>
+            </div>
+            <h3 class="tool-title">YAML ↔ JSON ↔ TOML</h3>
+            <p class="tool-desc">Bidirectionally convert configuration blocks across YAML, JSON, and TOML offline.</p>
+          </div>
+          <div class="tool-card-bottom">
+            <span>LAUNCH</span>
+            <span class="tool-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="sql-formatter.html" class="tool-card">
+          <div>
+            <div class="tool-card-top">
+              <span class="tool-number">TOOL / 070</span>
+              <span class="tool-category">DATABASE</span>
+            </div>
+            <h3 class="tool-title">SQL Formatter &amp; Beautifier</h3>
+            <p class="tool-desc">Cleanly format, indent, or minify SQL queries with keyword casing controls.</p>
+          </div>
+          <div class="tool-card-bottom">
+            <span>LAUNCH</span>
+            <span class="tool-arrow">→</span>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -1905,7 +1992,7 @@
           <h2 class="group-title">Design &amp; Color</h2>
           <span class="group-subtitle">Palettes, eyedropping, CSS shadows, and site icons</span>
         </div>
-        <span class="group-count">12 TOOLS</span>
+        <span class="group-count">13 TOOLS</span>
       </div>
 
       <div class="tools-grid">
@@ -2088,6 +2175,21 @@
             <span class="tool-arrow">→</span>
           </div>
         </a>
+
+        <a href="svg-optimizer.html" class="tool-card">
+          <div>
+            <div class="tool-card-top">
+              <span class="tool-number">TOOL / 071</span>
+              <span class="tool-category">SVG / JSX</span>
+            </div>
+            <h3 class="tool-title">SVG Optimizer &amp; JSX</h3>
+            <p class="tool-desc">Strip SVG bloat, round path precision, preview graphics, and convert to React JSX.</p>
+          </div>
+          <div class="tool-card-bottom">
+            <span>LAUNCH</span>
+            <span class="tool-arrow">→</span>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -2101,7 +2203,7 @@
           <h2 class="group-title">Image, Audio &amp; PDF</h2>
           <span class="group-subtitle">QR generation, image payloads, voice synthesis, and print export</span>
         </div>
-        <span class="group-count">07 TOOLS</span>
+        <span class="group-count">08 TOOLS</span>
       </div>
 
       <div class="tools-grid">
@@ -2209,6 +2311,21 @@
             <span class="tool-arrow">→</span>
           </div>
         </a>
+
+        <a href="exif-stripper.html" class="tool-card">
+          <div>
+            <div class="tool-card-top">
+              <span class="tool-number">TOOL / 066</span>
+              <span class="tool-category">PRIVACY</span>
+            </div>
+            <h3 class="tool-title">EXIF Metadata Stripper</h3>
+            <p class="tool-desc">Inspect GPS/camera metadata in photos and export clean scrubbed copies locally.</p>
+          </div>
+          <div class="tool-card-bottom">
+            <span>LAUNCH</span>
+            <span class="tool-arrow">→</span>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -2222,7 +2339,7 @@
           <h2 class="group-title">Security &amp; Everyday</h2>
           <span class="group-subtitle">Passwords, cryptographic randomness, typing speed, and grades</span>
         </div>
-        <span class="group-count">10 TOOLS</span>
+        <span class="group-count">11 TOOLS</span>
       </div>
 
       <div class="tools-grid">
@@ -2375,6 +2492,21 @@
             <span class="tool-arrow">→</span>
           </div>
         </a>
+
+        <a href="ambient-synth.html" class="tool-card">
+          <div>
+            <div class="tool-card-top">
+              <span class="tool-number">TOOL / 072</span>
+              <span class="tool-category">AUDIO FOCUS</span>
+            </div>
+            <h3 class="tool-title">Ambient Noise Synth</h3>
+            <p class="tool-desc">Synthesize brown/pink noise, rain, ocean waves, and study drones via Web Audio.</p>
+          </div>
+          <div class="tool-card-bottom">
+            <span>LAUNCH</span>
+            <span class="tool-arrow">→</span>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -2382,7 +2514,7 @@
     <div class="specs-strip">
       <div class="spec-item">
         <span class="spec-label">SUITE CAPACITY</span>
-        <span class="spec-val">65 Focused Tools</span>
+        <span class="spec-val">73 Focused Tools</span>
       </div>
       <div class="spec-item">
         <span class="spec-label">EXECUTION ENGINE</span>
@@ -2416,6 +2548,11 @@
     (function () {
       const splash = document.getElementById('codathode-splash');
       if (!splash) return;
+      if (!document.documentElement.classList.contains('splash-active')) {
+        splash.remove();
+        return;
+      }
+      try { sessionStorage.setItem('codathode_splash_seen', '1'); } catch (e) {}
 
       const stage = document.getElementById('splash-stage');
       const emblemImg = document.getElementById('splash-emblem-img');
@@ -2503,7 +2640,15 @@
         'ROBOTS.TXT & .GITIGNORE BUILDER',
         'CANVAS IMAGE STUDIO',
         'CORNELL & MEETING NOTES',
-        'XML SITEMAP GENERATOR'
+        'XML SITEMAP GENERATOR',
+        'EXIF METADATA STRIPPER',
+        'CRON EXPRESSION BUILDER',
+        'YAML ↔ JSON ↔ TOML CONVERTER',
+        'PROGRAMMER & BITWISE CALC',
+        'SQL FORMATTER & BEAUTIFIER',
+        'SVG OPTIMIZER & JSX STUDIO',
+        'AMBIENT NOISE & FOCUS SYNTH',
+        'LOCAL SCRATCHPAD VAULT'
       ];
 
       const circumference = 2 * Math.PI * 152;
@@ -2563,7 +2708,7 @@
 
         const toolIdx = Math.min(utilities.length - 1, Math.floor(eased * utilities.length));
         if (tickerEl) tickerEl.textContent = utilities[toolIdx];
-        if (countEl) countEl.textContent = String(toolIdx + 1).padStart(2, '0') + ' / 65';
+        if (countEl) countEl.textContent = String(toolIdx + 1).padStart(2, '0') + ' / 73';
 
         for (let i = 0; i < ticks.length; i++) {
           if (ticks[i] && pct >= (i + 1) * 25) {
@@ -2685,13 +2830,13 @@
 
         if (statusEl) {
           statusEl.textContent = q
-            ? 'SHOWING ' + totalVisible + ' OF 65 UTILITIES'
-            : 'SHOWING ALL 65 UTILITIES';
+            ? 'SHOWING ' + totalVisible + ' OF 73 UTILITIES'
+            : 'SHOWING ALL 73 UTILITIES';
         }
         if (sectionCountEl) {
           sectionCountEl.textContent = q
             ? visibleGroups + ' CATEGORIES · ' + totalVisible + ' MATCHES'
-            : '6 CATEGORIES · 65 TOOLS';
+            : '6 CATEGORIES · 73 TOOLS';
         }
         if (emptyBox) {
           emptyBox.classList.toggle('is-visible', totalVisible === 0);

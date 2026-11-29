@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SVG Optimizer &amp; JSX Converter — CODATHODE.</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="theme-color" content="#041E1D" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Codathode" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <meta name="description" content="Clean, minify, strip editor metadata, round path precision, and convert SVG markup to clean React JSX locally." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    (function(){try{var t=localStorage.getItem('codathode_theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light'||t==='green'||t==='amber'||t==='contrast')?t:'green');}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="codathode-shell.css" />
+  <script src="codathode-shell.js" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-color: var(--ct-bg, #041E1D); color: var(--ct-text, #D8F2DE); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; line-height: 1.5; }
+    header { width: 100%; border-bottom: 1px solid var(--ct-border, rgba(216,242,222,0.13)); padding: 24px 48px; display: flex; align-items: center; justify-content: space-between; background-color: var(--ct-bg, #041E1D); position: sticky; top: 0; z-index: 50; }
+    .brand { font-size: 1.125rem; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; color: var(--ct-text, #D8F2DE); display: inline-flex; align-items: center; }
+    .brand .faded { color: var(--ct-muted, #86A99A); font-weight: 700; }
+    .header-meta { display: flex; align-items: center; gap: 24px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; color: var(--ct-muted, #86A99A); text-transform: uppercase; }
+    main { flex: 1; max-width: 1360px; width: 100%; margin: 0 auto; padding: 56px 48px 80px 48px; }
+    .hero-kicker { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.16em; color: var(--ct-muted, #86A99A); text-transform: uppercase; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+    .hero-kicker a { color: var(--ct-muted, #86A99A); text-decoration: none; }
+    .hero-kicker a:hover { color: var(--ct-text, #D8F2DE); }
+    .hero-kicker span.sep { opacity: 0.4; }
+    .hero-split { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-bottom: 48px; flex-wrap: wrap; }
+    .hero-heading { font-size: clamp(2.5rem, 6vw, 4.75rem); font-weight: 900; line-height: 0.92; letter-spacing: -0.05em; color: var(--ct-text, #D8F2DE); text-transform: uppercase; }
+    .hero-sub { color: var(--ct-muted, #86A99A); font-size: 1rem; line-height: 1.6; max-width: 430px; }
+    .tool-canvas { background-color: var(--ct-card, #0C2D24); border: 1px solid var(--ct-border, rgba(216,242,222,0.13)); border-radius: 6px; padding: 32px; display: flex; flex-direction: column; gap: 20px; }
+    .opts-bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; padding: 14px 16px; background-color: var(--ct-bg, #041E1D); border: 1px solid var(--ct-border, rgba(216,242,222,0.13)); border-radius: 5px; }
+    .chk-row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+    .chk-inline { display: inline-flex; align-items: center; gap: 7px; font-size: 0.78rem; font-weight: 600; color: var(--ct-text, #D8F2DE); cursor: pointer; }
+    .chk-inline input { accent-color: var(--ct-accent, #165448); width: 15px; height: 15px; }
+    .app-select { background-color: var(--ct-card, #0C2D24); border: 1px solid var(--ct-border-medium, rgba(216,242,222,0.18)); border-radius: 4px; padding: 7px 10px; color: var(--ct-text, #D8F2DE); font-family: inherit; font-size: 0.76rem; font-weight: 700; outline: none; }
+    .studio-grid { display: grid; grid-template-columns: 1fr 1fr 0.85fr; gap: 20px; }
+    .panel-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .step-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; color: var(--ct-muted, #86A99A); text-transform: uppercase; display: flex; justify-content: space-between; }
+    .app-textarea { width: 100%; min-height: 350px; background-color: var(--ct-bg, #041E1D); border: 1px solid var(--ct-border-medium, rgba(216,242,222,0.18)); border-radius: 4px; padding: 14px; color: var(--ct-text, #D8F2DE); font-family: 'SFMono-Regular', Consolas, monospace; font-size: 0.8rem; line-height: 1.55; resize: vertical; outline: none; }
+    .preview-stage { min-height: 350px; border: 1px solid var(--ct-border-medium, rgba(216,242,222,0.18)); border-radius: 4px; background-color: var(--ct-bg, #041E1D); background-image: linear-gradient(45deg, rgba(128,128,128,0.08) 25%, transparent 25%), linear-gradient(-45deg, rgba(128,128,128,0.08) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.08) 75%), linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.08) 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0; display: flex; align-items: center; justify-content: center; padding: 24px; overflow: hidden; }
+    .preview-stage svg { max-width: 100%; max-height: 290px; width: auto; height: auto; }
+    .stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat-card { background-color: var(--ct-bg, #041E1D); border: 1px solid var(--ct-border, rgba(216,242,222,0.13)); border-radius: 4px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+    .stat-k { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ct-muted, #86A99A); }
+    .stat-v { font-size: 1.05rem; font-weight: 800; color: var(--ct-text, #D8F2DE); font-variant-numeric: tabular-nums; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn-primary { background-color: var(--ct-accent, #165448); color: var(--ct-on-accent, #D8F2DE); border: 1px solid var(--ct-border-medium, rgba(216,242,222,0.2)); border-radius: 4px; padding: 11px 18px; font-family: inherit; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+    .btn-primary:hover { background-color: var(--ct-accent-hover, #1C6859); }
+    .btn-secondary { background-color: transparent; color: var(--ct-text, #D8F2DE); border: 1px solid var(--ct-border-strong, rgba(216,242,222,0.28)); border-radius: 4px; padding: 10px 16px; font-family: inherit; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+    .btn-secondary:hover { background-color: var(--ct-surface-hover, rgba(216,242,222,0.09)); }
+    footer { border-top: 1px solid var(--ct-border, rgba(216,242,222,0.13)); padding: 28px 48px; display: flex; align-items: center; justify-content: space-between; color: var(--ct-muted, #86A99A); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; flex-wrap: wrap; gap: 20px; }
+    .footer-brand { color: var(--ct-text, #D8F2DE); font-weight: 800; text-decoration: none; }
+    .footer-brand .faded { color: var(--ct-muted, #86A99A); }
+    .footer-links { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .footer-links a { color: var(--ct-muted, #86A99A); text-decoration: none; }
+    .footer-links a:hover { color: var(--ct-text, #D8F2DE); }
+    @media (max-width: 1100px) { .studio-grid { grid-template-columns: 1fr; } .tool-canvas { padding: 22px; } }
+    @media (max-width: 640px) { .stats-strip { grid-template-columns: 1fr; } header { padding: 20px 24px; } main { padding: 40px 24px 64px 24px; } footer { padding: 24px; flex-direction: column; align-items: flex-start; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="brand">CODA<span class="faded">THODE.</span></a>
+    <div class="header-meta">
+      <span>WEB UTILITIES</span>
+      <span>071 / 073</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero-kicker">
+      <a href="index.html">DIGITAL UTILITIES</a>
+      <span class="sep">/</span>
+      <span>TOOL 071</span>
+    </div>
+
+    <div class="hero-split">
+      <h1 class="hero-heading">SVG OPTIMIZER<br />&amp; JSX STUDIO.</h1>
+      <p class="hero-sub">
+        Strip editor metadata, empty groups, comments, and excess decimals from SVG vectors, or export clean React JSX components.
+      </p>
+    </div>
+
+    <div class="tool-canvas">
+      <div class="opts-bar">
+        <div class="chk-row">
+          <label class="chk-inline"><input type="checkbox" id="optMeta" checked /> Strip metadata &amp; comments</label>
+          <label class="chk-inline"><input type="checkbox" id="optEmpty" checked /> Remove empty groups</label>
+          <label class="chk-inline"><input type="checkbox" id="optRound" checked /> Round decimals</label>
+          <label class="chk-inline"><input type="checkbox" id="optJsx" /> Convert to JSX</label>
+        </div>
+        <div class="btn-row">
+          <select id="decPrecision" class="app-select" aria-label="Decimal precision">
+            <option value="1">1 decimal</option>
+            <option value="2" selected>2 decimals</option>
+            <option value="3">3 decimals</option>
+          </select>
+          <button type="button" id="uploadBtn" class="btn-secondary">LOAD .SVG FILE</button>
+          <input type="file" id="svgFile" accept=".svg,image/svg+xml" style="display:none;" />
+          <button type="button" id="sampleBtn" class="btn-secondary">SAMPLE</button>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-card"><span class="stat-k">Original Bytes</span><span class="stat-v" id="stOrig">0 B</span></div>
+        <div class="stat-card"><span class="stat-k">Optimized Bytes</span><span class="stat-v" id="stOpt">0 B</span></div>
+        <div class="stat-card"><span class="stat-k">Size Reduction</span><span class="stat-v" id="stSave">0%</span></div>
+      </div>
+
+      <div class="studio-grid">
+        <div class="panel-col">
+          <div class="step-label"><span>01 — RAW SVG MARKUP</span></div>
+          <textarea id="svgIn" class="app-textarea" placeholder="Paste <svg>...</svg> markup here..." spellcheck="false"></textarea>
+        </div>
+        <div class="panel-col">
+          <div class="step-label"><span>02 — OPTIMIZED OUTPUT</span><span id="outFmtTag">SVG</span></div>
+          <textarea id="svgOut" class="app-textarea" readonly placeholder="Optimized markup will render here..."></textarea>
+        </div>
+        <div class="panel-col">
+          <div class="step-label"><span>03 — LIVE VECTOR PREVIEW</span></div>
+          <div id="previewStage" class="preview-stage"></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="copyBtn" class="btn-primary">COPY OPTIMIZED</button>
+        <button type="button" id="downloadBtn" class="btn-secondary">DOWNLOAD .SVG</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <a href="index.html" class="footer-brand">CODA<span class="faded">THODE.</span></a>
+    <div class="footer-links">
+      <a href="index.html">UTILITIES</a>
+      <a href="about.html">ABOUT</a>
+      <a href="privacy.html">PRIVACY POLICY</a>
+      <a href="settings.html">SETTINGS</a>
+    </div>
+    <span>ALL UTILITIES RUN LOCALLY IN YOUR BROWSER &copy; 2026</span>
+  </footer>
+
+  <script>
+    (function () {
+      var svgIn = document.getElementById('svgIn');
+      var svgOut = document.getElementById('svgOut');
+      var previewStage = document.getElementById('previewStage');
+      var optMeta = document.getElementById('optMeta');
+      var optEmpty = document.getElementById('optEmpty');
+      var optRound = document.getElementById('optRound');
+      var optJsx = document.getElementById('optJsx');
+      var decPrecision = document.getElementById('decPrecision');
+      var stOrig = document.getElementById('stOrig');
+      var stOpt = document.getElementById('stOpt');
+      var stSave = document.getElementById('stSave');
+      var outFmtTag = document.getElementById('outFmtTag');
+
+      var EDITOR_NS = ['inkscape', 'sodipodi', 'sketch', 'serif', 'illustrator'];
+
+      function toCamelAttr(name) {
+        if (name === 'class') return 'className';
+        return name.replace(/-([a-z])/g, function (_, c) { return c.toUpperCase(); });
+      }
+
+      function optimize() {
+        var raw = svgIn.value.trim();
+        var origBytes = new Blob([raw]).size;
+        stOrig.textContent = origBytes + ' B';
+
+        if (!raw) {
+          svgOut.value = '';
+          previewStage.innerHTML = '';
+          stOpt.textContent = '0 B';
+          stSave.textContent = '0%';
+          return;
+        }
+
+        var parser = new DOMParser();
+        var doc = parser.parseFromString(raw, 'image/svg+xml');
+        var svgEl = doc.querySelector('svg');
+        if (!svgEl || doc.querySelector('parsererror')) {
+          svgOut.value = '<!-- Invalid SVG XML -->';
+          previewStage.innerHTML = '';
+          return;
+        }
+
+        if (optMeta.checked) {
+          svgEl.querySelectorAll('metadata, title, desc').forEach(function (n) { n.remove(); });
+          var walker = doc.createTreeWalker(svgEl, NodeFilter.SHOW_COMMENT);
+          var comments = [];
+          while (walker.nextNode()) comments.push(walker.currentNode);
+          comments.forEach(function (c) { c.parentNode.removeChild(c); });
+        }
+
+        // Remove scripts/event handlers for safe preview
+        svgEl.querySelectorAll('script').forEach(function (s) { s.remove(); });
+
+        var prec = parseInt(decPrecision.value, 10);
+        svgEl.querySelectorAll('*').forEach(function (el) {
+          Array.prototype.slice.call(el.attributes).forEach(function (attr) {
+            if (/^on/i.test(attr.name)) { el.removeAttribute(attr.name); return; }
+            if (optMeta.checked) {
+              for (var k = 0; k < EDITOR_NS.length; k++) {
+                if (attr.name.indexOf(EDITOR_NS[k] + ':') === 0 || attr.name === 'xmlns:' + EDITOR_NS[k]) {
+                  el.removeAttribute(attr.name);
+                  return;
+                }
+              }
+            }
+            if (optRound.checked && /^(d|points|viewBox|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height)$/i.test(attr.name)) {
+              var rounded = attr.value.replace(/-?\d+\.\d+/g, function (m) {
+                return String(Number(parseFloat(m).toFixed(prec)));
+              });
+              el.setAttribute(attr.name, rounded);
+            }
+          });
+        });
+
+        if (optEmpty.checked) {
+          var changed = true;
+          while (changed) {
+            changed = false;
+            svgEl.querySelectorAll('g, defs').forEach(function (g) {
+              if (!g.children.length && !g.textContent.trim()) {
+                g.remove();
+                changed = true;
+              }
+            });
+          }
+        }
+
+        // Render safe preview
+        previewStage.innerHTML = '';
+        previewStage.appendChild(document.importNode(svgEl, true));
+
+        var outStr = new XMLSerializer().serializeToString(svgEl)
+          .replace(/>\s+</g, '><')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+
+        if (optJsx.checked) {
+          outFmtTag.textContent = 'REACT JSX';
+          outStr = outStr.replace(/\s([a-zA-Z0-9-]+)=/g, function (_, attr) {
+            if (attr.indexOf('aria-') === 0 || attr.indexOf('data-') === 0) return ' ' + attr + '=';
+            return ' ' + toCamelAttr(attr) + '=';
+          });
+        } else {
+          outFmtTag.textContent = 'SVG';
+        }
+
+        svgOut.value = outStr;
+        var optBytes = new Blob([outStr]).size;
+        stOpt.textContent = optBytes + ' B';
+        var pct = origBytes > 0 ? Math.max(0, Math.round(((origBytes - optBytes) / origBytes) * 100)) : 0;
+        stSave.textContent = pct + '%';
+      }
+
+      function loadSample() {
+        svgIn.value = [
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<!-- Generated with Vector Editor Pro -->',
+          '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 120.0000 120.0000" width="120" height="120">',
+          '  <metadata>Created by Editor</metadata>',
+          '  <g inkscape:groupmode="layer"></g>',
+          '  <circle cx="60.0000" cy="60.0000" r="46.5000" fill="#165448" stroke="#D8F2DE" stroke-width="3.0000" />',
+          '  <path d="M 38.12345 62.98765 L 54.45678 78.11111 L 84.88888 44.22222" fill="none" stroke="#D8F2DE" stroke-width="6.000" stroke-linecap="round" stroke-linejoin="round" />',
+          '</svg>'
+        ].join('\n');
+        optimize();
+      }
+
+      svgIn.addEventListener('input', optimize);
+      [optMeta, optEmpty, optRound, optJsx, decPrecision].forEach(function (el) {
+        el.addEventListener('change', optimize);
+      });
+
+      document.getElementById('uploadBtn').addEventListener('click', function () {
+        document.getElementById('svgFile').click();
+      });
+      document.getElementById('svgFile').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (!f) return;
+        f.text().then(function (txt) { svgIn.value = txt; optimize(); });
+      });
+      document.getElementById('sampleBtn').addEventListener('click', loadSample);
+      document.getElementById('copyBtn').addEventListener('click', function () {
+        if (!svgOut.value) return;
+        navigator.clipboard.writeText(svgOut.value).then(function () {
+          if (window.CodathodeShell && window.CodathodeShell.toast) window.CodathodeShell.toast('Optimized markup copied');
+        });
+      });
+      document.getElementById('downloadBtn').addEventListener('click', function () {
+        if (!svgOut.value) return;
+        var blob = new Blob([svgOut.value], { type: 'image/svg+xml;charset=utf-8' });
+        var a = document.createElement('a');
+        var url = URL.createObjectURL(blob);
+        a.href = url;
+        a.download = 'optimized.svg';
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+
+      loadSample();
+    })();
+  </script>
+</body>
+</html>

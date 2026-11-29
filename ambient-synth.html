@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ambient Noise &amp; Focus Synth — CODATHODE.</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="theme-color" content="#041E1D" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Codathode" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <meta name="description" content="Pure Web Audio API procedural soundscape mixer: Brown noise, Pink noise, Rain, Ocean surf, and deep harmonic drone with zero audio downloads." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    (function(){try{var t=localStorage.getItem('codathode_theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light'||t==='green'||t==='amber'||t==='contrast')?t:'green');}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="codathode-shell.css" />
+  <script src="codathode-shell.js" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-color: var(--ct-bg, #041E1D); color: var(--ct-text, #D8F2DE); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; line-height: 1.5; }
+    header { width: 100%; border-bottom: 1px solid var(--ct-border, rgba(216,242,222,0.13)); padding: 24px 48px; display: flex; align-items: center; justify-content: space-between; background-color: var(--ct-bg, #041E1D); position: sticky; top: 0; z-index: 50; }
+    .brand { font-size: 1.125rem; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; color: var(--ct-text, #D8F2DE); display: inline-flex; align-items: center; }
+    .brand .faded { color: var(--ct-muted, #86A99A); font-weight: 700; }
+    .header-meta { display: flex; align-items: center; gap: 24px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; color: var(--ct-muted, #86A99A); text-transform: uppercase; }
+    main { flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 56px 48px 80px 48px; }
+    .hero-kicker { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.16em; color: var(--ct-muted, #86A99A); text-transform: uppercase; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+    .hero-kicker a { color: var(--ct-muted, #86A99A); text-decoration: none; }
+    .hero-kicker a:hover { color: var(--ct-text, #D8F2DE); }
+    .hero-kicker span.sep { opacity: 0.4; }
+    .hero-split { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-bottom: 48px; flex-wrap: wrap; }
+    .hero-heading { font-size: clamp(2.5rem, 6vw, 4.75rem); font-weight: 900; line-height: 0.92; letter-spacing: -0.05em; color: var(--ct-text, #D8F2DE); text-transform: uppercase; }
+    .hero-sub { color: var(--ct-muted, #86A99A); font-size: 1rem; line-height: 1.6; max-width: 430px; }
+    .tool-canvas { background-color: var(--ct-card, #0C2D24); border: 1px solid var(--ct-border, rgba(216,242,222,0.13)); border-radius: 6px; padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+    .master-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 20px; background-color: var(--ct-bg, #041E1D); border: 1px solid var(--ct-border-medium, rgba(216,242,222,0.18)); border-radius: 5px; }
+    .master-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .btn-primary { background-color: var(--ct-accent, #165448); color: var(--ct-on-accent, #D8F2DE); border: 1px solid var(--ct-border-medium, rgba(216,242,222,0.2)); border-radius: 4px; padding: 12px 22px; font-family: inherit; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+    .btn-primary:hover { background-color: var(--ct-accent-hover, #1C6859); }
+    .btn-secondary { background-color: transparent; color: var(--ct-text, #D8F2DE); border: 1px solid var(--ct-border-strong, rgba(216,242,222,0.28)); border-radius: 4px; padding: 9px 14px; font-family: inherit; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+    .btn-secondary:hover { background-color: var(--ct-surface-hover, rgba(216,242,222,0.09)); }
+    .app-select { background-color: var(--ct-card, #0C2D24); border: 1px solid var(--ct-border-medium, rgba(216,242,222,0.18)); border-radius: 4px; padding: 9px 12px; color: var(--ct-text, #D8F2DE); font-family: inherit; font-size: 0.76rem; font-weight: 700; outline: none; }
+    .viz-canvas { width: 100%; height: 96px; background-color: var(--ct-bg, #041E1D); border: 1px solid var(--ct-border, rgba(216,242,222,0.13)); border-radius: 4px; display: block; }
+    .channels-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .ch-card { background-color: var(--ct-bg, #041E1D); border: 1px solid var(--ct-border, rgba(216,242,222,0.13)); border-radius: 5px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .ch-head { display: flex; justify-content: space-between; align-items: baseline; }
+    .ch-title { font-size: 0.96rem; font-weight: 800; color: var(--ct-text, #D8F2DE); }
+    .ch-pct { font-family: 'SFMono-Regular', Consolas, monospace; font-size: 0.78rem; font-weight: 700; color: var(--ct-muted, #86A99A); font-variant-numeric: tabular-nums; }
+    .ch-desc { font-size: 0.8rem; color: var(--ct-muted, #86A99A); }
+    .ch-slider { width: 100%; accent-color: var(--ct-accent-bright, #2C8A74); cursor: pointer; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    footer { border-top: 1px solid var(--ct-border, rgba(216,242,222,0.13)); padding: 28px 48px; display: flex; align-items: center; justify-content: space-between; color: var(--ct-muted, #86A99A); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; flex-wrap: wrap; gap: 20px; }
+    .footer-brand { color: var(--ct-text, #D8F2DE); font-weight: 800; text-decoration: none; }
+    .footer-brand .faded { color: var(--ct-muted, #86A99A); }
+    .footer-links { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .footer-links a { color: var(--ct-muted, #86A99A); text-decoration: none; }
+    .footer-links a:hover { color: var(--ct-text, #D8F2DE); }
+    @media (max-width: 960px) { .channels-grid { grid-template-columns: repeat(2, 1fr); } .tool-canvas { padding: 22px; } }
+    @media (max-width: 640px) { .channels-grid { grid-template-columns: 1fr; } header { padding: 20px 24px; } main { padding: 40px 24px 64px 24px; } footer { padding: 24px; flex-direction: column; align-items: flex-start; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="brand">CODA<span class="faded">THODE.</span></a>
+    <div class="header-meta">
+      <span>WEB UTILITIES</span>
+      <span>072 / 073</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero-kicker">
+      <a href="index.html">DIGITAL UTILITIES</a>
+      <span class="sep">/</span>
+      <span>TOOL 072</span>
+    </div>
+
+    <div class="hero-split">
+      <h1 class="hero-heading">AMBIENT NOISE<br />SYNTH.</h1>
+      <p class="hero-sub">
+        Procedural Web Audio focus soundscapes—Brown noise, Pink noise, Rain, Ocean surf, and harmonic drone synthesized live with zero audio file downloads.
+      </p>
+    </div>
+
+    <div class="tool-canvas">
+      <div class="master-bar">
+        <div class="master-left">
+          <button type="button" id="powerBtn" class="btn-primary">START AUDIO</button>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:0.7rem;font-weight:700;letter-spacing:0.12em;color:var(--ct-muted);">MASTER</span>
+            <input type="range" id="masterVol" min="0" max="100" value="65" class="ch-slider" style="width:130px;" aria-label="Master volume" />
+            <span id="masterPct" class="ch-pct">65%</span>
+          </div>
+        </div>
+        <div class="preset-row">
+          <select id="sleepSelect" class="app-select" aria-label="Sleep timer">
+            <option value="0">Timer: Continuous</option>
+            <option value="15">Fade out in 15 min</option>
+            <option value="30">Fade out in 30 min</option>
+            <option value="60">Fade out in 60 min</option>
+          </select>
+          <span id="timerStatus" class="ch-pct">OFF</span>
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <span style="font-size:0.68rem;font-weight:700;letter-spacing:0.14em;color:var(--ct-muted);text-transform:uppercase;">MIX PRESETS:</span>
+        <button type="button" class="btn-secondary preset-btn" data-mix='{"brown":60,"pink":25,"rain":0,"ocean":0,"drone":15,"white":0}'>Deep Coding</button>
+        <button type="button" class="btn-secondary preset-btn" data-mix='{"brown":20,"pink":0,"rain":70,"ocean":25,"drone":0,"white":0}'>Rainy Window</button>
+        <button type="button" class="btn-secondary preset-btn" data-mix='{"brown":15,"pink":10,"rain":0,"ocean":80,"drone":10,"white":0}'>Midnight Coast</button>
+        <button type="button" class="btn-secondary preset-btn" data-mix='{"brown":0,"pink":55,"rain":0,"ocean":0,"drone":45,"white":0}'>Study Drone</button>
+      </div>
+
+      <canvas id="vizCanvas" class="viz-canvas" width="900" height="96"></canvas>
+
+      <div class="channels-grid">
+        <div class="ch-card">
+          <div class="ch-head"><span class="ch-title">Brown Noise</span><span class="ch-pct" id="pct-brown">60%</span></div>
+          <p class="ch-desc">Warm, deep low-frequency rumble ideal for blocking room chatter.</p>
+          <input type="range" class="ch-slider mix-slider" data-ch="brown" min="0" max="100" value="60" />
+        </div>
+        <div class="ch-card">
+          <div class="ch-head"><span class="ch-title">Pink Noise</span><span class="ch-pct" id="pct-pink">25%</span></div>
+          <p class="ch-desc">Balanced 1/f spectral drop-off tuned for natural ear comfort.</p>
+          <input type="range" class="ch-slider mix-slider" data-ch="pink" min="0" max="100" value="25" />
+        </div>
+        <div class="ch-card">
+          <div class="ch-head"><span class="ch-title">Gentle Rain</span><span class="ch-pct" id="pct-rain">0%</span></div>
+          <p class="ch-desc">Band-pass filtered patter texture with subtle dynamic shimmer.</p>
+          <input type="range" class="ch-slider mix-slider" data-ch="rain" min="0" max="100" value="0" />
+        </div>
+        <div class="ch-card">
+          <div class="ch-head"><span class="ch-title">Ocean Surf</span><span class="ch-pct" id="pct-ocean">0%</span></div>
+          <p class="ch-desc">Slow LFO-swept low-pass wave swells on a 9-second tide cycle.</p>
+          <input type="range" class="ch-slider mix-slider" data-ch="ocean" min="0" max="100" value="0" />
+        </div>
+        <div class="ch-card">
+          <div class="ch-head"><span class="ch-title">Harmonic Drone</span><span class="ch-pct" id="pct-drone">15%</span></div>
+          <p class="ch-desc">Soft detuned sine fifths at 55Hz &amp; 82.5Hz for calm focus.</p>
+          <input type="range" class="ch-slider mix-slider" data-ch="drone" min="0" max="100" value="15" />
+        </div>
+        <div class="ch-card">
+          <div class="ch-head"><span class="ch-title">White Noise</span><span class="ch-pct" id="pct-white">0%</span></div>
+          <p class="ch-desc">Uniform flat-spectrum hiss for crisp acoustic masking.</p>
+          <input type="range" class="ch-slider mix-slider" data-ch="white" min="0" max="100" value="0" />
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <a href="index.html" class="footer-brand">CODA<span class="faded">THODE.</span></a>
+    <div class="footer-links">
+      <a href="index.html">UTILITIES</a>
+      <a href="about.html">ABOUT</a>
+      <a href="privacy.html">PRIVACY POLICY</a>
+      <a href="settings.html">SETTINGS</a>
+    </div>
+    <span>ALL UTILITIES RUN LOCALLY IN YOUR BROWSER &copy; 2026</span>
+  </footer>
+
+  <script>
+    (function () {
+      var powerBtn = document.getElementById('powerBtn');
+      var masterVol = document.getElementById('masterVol');
+      var masterPct = document.getElementById('masterPct');
+      var sleepSelect = document.getElementById('sleepSelect');
+      var timerStatus = document.getElementById('timerStatus');
+      var vizCanvas = document.getElementById('vizCanvas');
+      var vctx = vizCanvas.getContext('2d');
+
+      var ctx = null;
+      var masterGain = null;
+      var analyser = null;
+      var gains = {};
+      var running = false;
+      var timerInterval = null;
+      var sleepEndAt = 0;
+
+      function createNoiseBuffer(audioCtx, type) {
+        var len = audioCtx.sampleRate * 4;
+        var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        var data = buf.getChannelData(0);
+        if (type === 'white') {
+          for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        } else if (type === 'pink') {
+          var b0=0, b1=0, b2=0, b3=0, b4=0, b5=0, b6=0;
+          for (var p = 0; p < len; p++) {
+            var w = Math.random() * 2 - 1;
+            b0 = 0.99886*b0 + w*0.0555179;
+            b1 = 0.99332*b1 + w*0.0750759;
+            b2 = 0.96900*b2 + w*0.1538520;
+            b3 = 0.86650*b3 + w*0.3104856;
+            b4 = 0.55000*b4 + w*0.5329522;
+            b5 = -0.7616*b5 - w*0.0168980;
+            data[p] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w*0.5362) * 0.11;
+            b6 = w * 0.115926;
+          }
+        } else {
+          var last = 0;
+          for (var b = 0; b < len; b++) {
+            var wn = Math.random() * 2 - 1;
+            data[b] = (last + 0.02 * wn) / 1.02;
+            last = data[b];
+            data[b] *= 3.2;
+          }
+        }
+        return buf;
+      }
+
+      function initAudio() {
+        if (ctx) return;
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        ctx = new AudioCtx();
+        masterGain = ctx.createGain();
+        masterGain.gain.value = (Number(masterVol.value) / 100) * 0.7;
+
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 128;
+        masterGain.connect(analyser);
+        analyser.connect(ctx.destination);
+
+        function makeNoiseSrc(kind) {
+          var src = ctx.createBufferSource();
+          src.buffer = createNoiseBuffer(ctx, kind);
+          src.loop = true;
+          src.start();
+          return src;
+        }
+
+        // Brown
+        var gBrown = ctx.createGain();
+        makeNoiseSrc('brown').connect(gBrown);
+        gBrown.connect(masterGain);
+        gains.brown = gBrown;
+
+        // Pink
+        var gPink = ctx.createGain();
+        makeNoiseSrc('pink').connect(gPink);
+        gPink.connect(masterGain);
+        gains.pink = gPink;
+
+        // White
+        var gWhite = ctx.createGain();
+        makeNoiseSrc('white').connect(gWhite);
+        gWhite.connect(masterGain);
+        gains.white = gWhite;
+
+        // Rain (pink noise through bandpass + highshelf)
+        var gRain = ctx.createGain();
+        var bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1800;
+        bp.Q.value = 0.55;
+        makeNoiseSrc('pink').connect(bp);
+        bp.connect(gRain);
+        gRain.connect(masterGain);
+        gains.rain = gRain;
+
+        // Ocean (pink noise through LFO-modulated lowpass)
+        var gOcean = ctx.createGain();
+        var lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 420;
+        var lfo = ctx.createOscillator();
+        lfo.frequency.value = 0.11;
+        var lfoDepth = ctx.createGain();
+        lfoDepth.gain.value = 260;
+        lfo.connect(lfoDepth);
+        lfoDepth.connect(lp.frequency);
+        lfo.start();
+        makeNoiseSrc('pink').connect(lp);
+        lp.connect(gOcean);
+        gOcean.connect(masterGain);
+        gains.ocean = gOcean;
+
+        // Harmonic Drone
+        var gDrone = ctx.createGain();
+        [55, 82.5, 110.2].forEach(function (freq) {
+          var osc = ctx.createOscillator();
+          var og = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          og.gain.value = 0.18;
+          osc.connect(og);
+          og.connect(gDrone);
+          osc.start();
+        });
+        gDrone.connect(masterGain);
+        gains.drone = gDrone;
+
+        syncMix();
+      }
+
+      function syncMix() {
+        document.querySelectorAll('.mix-slider').forEach(function (sl) {
+          var ch = sl.getAttribute('data-ch');
+          var val = Number(sl.value);
+          var lbl = document.getElementById('pct-' + ch);
+          if (lbl) lbl.textContent = val + '%';
+          if (gains[ch] && ctx) {
+            gains[ch].gain.setTargetAtTime(val / 100, ctx.currentTime, 0.04);
+          }
+        });
+        if (masterGain && ctx) {
+          masterGain.gain.setTargetAtTime((Number(masterVol.value) / 100) * 0.7, ctx.currentTime, 0.04);
+        }
+      }
+
+      function drawViz() {
+        requestAnimationFrame(drawViz);
+        var w = vizCanvas.width, h = vizCanvas.height;
+        vctx.clearRect(0, 0, w, h);
+        var cs = getComputedStyle(document.documentElement);
+        var barColor = cs.getPropertyValue('--ct-text').trim() || '#D8F2DE';
+        var mutedColor = cs.getPropertyValue('--ct-border-medium').trim() || 'rgba(216,242,222,0.2)';
+
+        if (!analyser || !running) {
+          vctx.fillStyle = mutedColor;
+          vctx.fillRect(0, h / 2 - 1, w, 2);
+          return;
+        }
+        var data = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(data);
+        var bars = data.length;
+        var bw = w / bars;
+        vctx.fillStyle = barColor;
+        for (var i = 0; i < bars; i++) {
+          var bh = Math.max(3, (data[i] / 255) * (h - 14));
+          vctx.fillRect(i * bw + 2, h - bh - 4, Math.max(2, bw - 4), bh);
+        }
+      }
+
+      function setPower(on) {
+        if (on) {
+          initAudio();
+          if (ctx.state === 'suspended') ctx.resume();
+          running = true;
+          powerBtn.textContent = 'PAUSE AUDIO';
+          timerStatus.textContent = sleepEndAt ? timerStatus.textContent : 'ACTIVE';
+        } else {
+          if (ctx && ctx.state === 'running') ctx.suspend();
+          running = false;
+          powerBtn.textContent = 'START AUDIO';
+          if (!sleepEndAt) timerStatus.textContent = 'PAUSED';
+        }
+      }
+
+      powerBtn.addEventListener('click', function () { setPower(!running); });
+      masterVol.addEventListener('input', function () {
+        masterPct.textContent = masterVol.value + '%';
+        syncMix();
+      });
+
+      document.querySelectorAll('.mix-slider').forEach(function (sl) {
+        sl.addEventListener('input', syncMix);
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mix = JSON.parse(btn.getAttribute('data-mix'));
+          Object.keys(mix).forEach(function (ch) {
+            var sl = document.querySelector('.mix-slider[data-ch="' + ch + '"]');
+            if (sl) sl.value = mix[ch];
+          });
+          syncMix();
+          if (!running) setPower(true);
+        });
+      });
+
+      sleepSelect.addEventListener('change', function () {
+        clearInterval(timerInterval);
+        var mins = parseInt(sleepSelect.value, 10);
+        if (!mins) {
+          sleepEndAt = 0;
+          timerStatus.textContent = running ? 'ACTIVE' : 'OFF';
+          return;
+        }
+        if (!running) setPower(true);
+        sleepEndAt = Date.now() + mins * 60000;
+        timerInterval = setInterval(function () {
+          var rem = Math.max(0, sleepEndAt - Date.now());
+          if (rem <= 0) {
+            clearInterval(timerInterval);
+            sleepEndAt = 0;
+            sleepSelect.value = '0';
+            setPower(false);
+            timerStatus.textContent = 'FINISHED';
+            return;
+          }
+          var m = Math.floor(rem / 60000);
+          var s = Math.floor((rem % 60000) / 1000);
+          timerStatus.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }, 500);
+      });
+
+      drawViz();
+    })();
+  </script>
+</body>
+</html>

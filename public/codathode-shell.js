@@ -1,11 +1,22 @@
-/* CODATHODE SHARED SHELL — THEME PERSISTENCE, CTRL+K PALETTE & PWA */
+/* CODATHODE SHARED SHELL — THEMES, NAVIGATION, PINS, CHAINING, DRAFTS, SHORTCUTS & PWA */
 (function () {
   var THEME_KEY = 'codathode_theme';
-  var VALID_THEMES = ['green', 'dark', 'light'];
+  var DENSITY_KEY = 'codathode_density';
+  var SKIP_SPLASH_KEY = 'codathode_skip_splash';
+  var AUTOSAVE_KEY = 'codathode_autosave';
+  var PINS_KEY = 'codathode_pins';
+  var RECENT_KEY = 'codathode_recent';
+  var CHAIN_KEY = 'codathode_chain_payload';
+  var DRAFT_PREFIX = 'codathode_draft:';
+  var OFFLINE_CACHE_NAME = 'codathode-offline-pages-v1';
+
+  var VALID_THEMES = ['green', 'dark', 'light', 'amber', 'contrast'];
   var THEME_COLORS = {
     green: '#041E1D',
     dark: '#050505',
-    light: '#F3F6F4'
+    light: '#F3F6F4',
+    amber: '#120D05',
+    contrast: '#000000'
   };
 
   var CATEGORIES = [
@@ -24,7 +35,8 @@
         { num: '052', name: 'Extractive Summarizer', href: 'extractive-summarizer.html', keywords: 'summarize summary bullets key sentences frequency' },
         { num: '053', name: 'Anagram Solver', href: 'anagram-solver.html', keywords: 'unscramble letters word finder dictionary puzzle' },
         { num: '054', name: 'Script Formatter', href: 'script-formatter.html', keywords: 'screenplay dialogue int ext cue print pdf' },
-        { num: '055', name: 'Confusable Words', href: 'confusable-words.html', keywords: 'homophones spelling grammar their there affect effect' }
+        { num: '055', name: 'Confusable Words', href: 'confusable-words.html', keywords: 'homophones spelling grammar their there affect effect' },
+        { num: '073', name: 'Local Scratchpad', href: 'scratchpad.html', keywords: 'notes snippets multi tab localstorage vault editor' }
       ]
     },
     {
@@ -41,7 +53,8 @@
         { num: '035', name: 'Roman Numerals', href: 'roman-numeral.html', keywords: 'latin numbers I V X L C D M convert' },
         { num: '036', name: 'Temperature', href: 'temperature-converter.html', keywords: 'celsius fahrenheit kelvin weather heat units' },
         { num: '043', name: 'Unit Converter', href: 'unit-converter.html', keywords: 'length weight volume speed data bytes metric imperial' },
-        { num: '048', name: 'Tip & Split Calc', href: 'tip-calculator.html', keywords: 'bill split restaurant gratuity people per person' }
+        { num: '048', name: 'Tip & Split Calc', href: 'tip-calculator.html', keywords: 'bill split restaurant gratuity people per person' },
+        { num: '069', name: 'Programmer Calc', href: 'programmer-calc.html', keywords: 'hex binary octal decimal bitwise and or xor bit toggle' }
       ]
     },
     {
@@ -63,7 +76,10 @@
         { num: '050', name: 'CSV ↔ JSON', href: 'csv-json.html', keywords: 'spreadsheet table delimiter json convert export' },
         { num: '061', name: 'Git Commit Builder', href: 'git-commit.html', keywords: 'conventional commits feat fix scope breaking message' },
         { num: '062', name: 'robots.txt / .gitignore', href: 'robots-gitignore.html', keywords: 'seo crawler disallow gitignore node python ignore' },
-        { num: '065', name: 'XML Sitemap Gen', href: 'xml-sitemap.html', keywords: 'xml sitemap auto crawl spider seo urlset lastmod changefreq priority indexeddb browser storage' }
+        { num: '065', name: 'XML Sitemap Gen', href: 'xml-sitemap.html', keywords: 'xml sitemap auto crawl spider seo urlset lastmod changefreq priority indexeddb browser storage' },
+        { num: '067', name: 'Cron Builder', href: 'cron-builder.html', keywords: 'cron schedule expression explainer next run crontab' },
+        { num: '068', name: 'YAML ↔ JSON ↔ TOML', href: 'yaml-json-toml.html', keywords: 'yaml json toml config converter parser serializer' },
+        { num: '070', name: 'SQL Formatter', href: 'sql-formatter.html', keywords: 'sql query beautifier minify select join cte format' }
       ]
     },
     {
@@ -82,7 +98,8 @@
         { num: '057', name: 'Flexbox Playground', href: 'flexbox-playground.html', keywords: 'css flex justify align direction wrap gap layout' },
         { num: '058', name: 'CSS Grid Builder', href: 'css-grid.html', keywords: 'css grid columns rows span template gap layout' },
         { num: '059', name: 'Easing Visualizer', href: 'easing-visualizer.html', keywords: 'cubic bezier transition timing animation curve motion' },
-        { num: '060', name: 'SVG Wave / Blob', href: 'svg-wave-blob.html', keywords: 'vector shape path section divider organic svg' }
+        { num: '060', name: 'SVG Wave / Blob', href: 'svg-wave-blob.html', keywords: 'vector shape path section divider organic svg' },
+        { num: '071', name: 'SVG Optimizer', href: 'svg-optimizer.html', keywords: 'svg minify clean metadata jsx react vector preview' }
       ]
     },
     {
@@ -96,7 +113,8 @@
         { num: '037', name: 'Image Compressor', href: 'image-compressor.html', keywords: 'shrink optimize resize quality jpeg webp canvas' },
         { num: '025', name: 'Text to Speech', href: 'text-to-speech.html', keywords: 'tts voice speak read aloud synthesis audio' },
         { num: '030', name: 'Text to PDF', href: 'text-to-pdf.html', keywords: 'print document save pdf notes plain text' },
-        { num: '063', name: 'Canvas Image Studio', href: 'canvas-image-studio.html', keywords: 'meme caption privacy pixelate censor pixel art png' }
+        { num: '063', name: 'Canvas Image Studio', href: 'canvas-image-studio.html', keywords: 'meme caption privacy pixelate censor pixel art png' },
+        { num: '066', name: 'EXIF Stripper', href: 'exif-stripper.html', keywords: 'exif metadata gps privacy scrub clean photo jpeg png' }
       ]
     },
     {
@@ -113,32 +131,86 @@
         { num: '040', name: 'Stopwatch', href: 'stopwatch.html', keywords: 'lap timer milliseconds track time' },
         { num: '047', name: 'UUID v4 Gen', href: 'uuid-generator.html', keywords: 'guid unique id v4 crypto random' },
         { num: '049', name: 'World Timezones', href: 'timezone-converter.html', keywords: 'utc gmt est pst ist clock meeting time' },
-        { num: '064', name: 'Cornell & Meeting Notes', href: 'notes-builder.html', keywords: 'study cues summary agenda markdown print pdf' }
+        { num: '064', name: 'Cornell & Meeting Notes', href: 'notes-builder.html', keywords: 'study cues summary agenda markdown print pdf' },
+        { num: '072', name: 'Ambient Noise Synth', href: 'ambient-synth.html', keywords: 'brown pink white noise rain ocean focus web audio' }
       ]
     }
   ];
 
-  // Build flat searchable list for Command Palette
+  // Ordered flat list of all 73 tools + lookup map
+  var ORDERED_TOOLS = [];
+  var TOOL_MAP = {};
   var ALL_SEARCH_ITEMS = [];
   for (var ci = 0; ci < CATEGORIES.length; ci++) {
     var category = CATEGORIES[ci];
     for (var ti = 0; ti < category.tools.length; ti++) {
       var item = category.tools[ti];
-      ALL_SEARCH_ITEMS.push({
+      var flatObj = {
         num: item.num,
         name: item.name,
         href: item.href,
+        categoryNum: category.num,
         category: category.title,
+        categoryTitle: category.title,
         keywords: item.keywords || '',
         searchBlob: (item.num + ' ' + item.name + ' ' + category.title + ' ' + (item.keywords || '')).toLowerCase()
-      });
+      };
+      ORDERED_TOOLS.push(flatObj);
+      TOOL_MAP[item.href] = flatObj;
+      ALL_SEARCH_ITEMS.push(flatObj);
     }
   }
   ALL_SEARCH_ITEMS.push(
-    { num: 'CFG', name: 'Settings & Themes', href: 'settings.html', category: 'Workspace', keywords: 'green dark black light theme sidebar install pwa offline', searchBlob: 'cfg settings themes green dark black light sidebar install pwa offline' },
+    { num: 'CFG', name: 'Settings & Themes', href: 'settings.html', category: 'Workspace', keywords: 'green dark black light amber contrast theme backup offline pwa', searchBlob: 'cfg settings themes green dark black light amber contrast backup offline pwa' },
     { num: 'DOC', name: 'About Codathode', href: 'about.html', category: 'Workspace', keywords: 'info offline architecture zero telemetry', searchBlob: 'doc about codathode info offline architecture zero telemetry' },
     { num: 'SEC', name: 'Privacy Policy', href: 'privacy.html', category: 'Workspace', keywords: 'privacy local storage cookies tracking security', searchBlob: 'sec privacy policy local storage cookies tracking security' }
   );
+
+  // Curated Chain Destinations
+  var CHAIN_TARGETS = [
+    { href: 'scratchpad.html', name: 'Local Scratchpad', tag: 'NOTES' },
+    { href: 'json-formatter.html', name: 'JSON Formatter', tag: 'CODE' },
+    { href: 'yaml-json-toml.html', name: 'YAML ↔ JSON ↔ TOML', tag: 'CODE' },
+    { href: 'sql-formatter.html', name: 'SQL Formatter', tag: 'CODE' },
+    { href: 'base64.html', name: 'Base64 Codec', tag: 'ENCODE' },
+    { href: 'url-encoder.html', name: 'URL Encoder', tag: 'ENCODE' },
+    { href: 'hash-generator.html', name: 'Hash Generator', tag: 'CRYPTO' },
+    { href: 'qr-generator.html', name: 'QR Generator', tag: 'QR' },
+    { href: 'markdown-previewer.html', name: 'Markdown Preview', tag: 'MD' },
+    { href: 'svg-optimizer.html', name: 'SVG Optimizer', tag: 'SVG' },
+    { href: 'word-counter.html', name: 'Word Counter', tag: 'TEXT' },
+    { href: 'case-converter.html', name: 'Case Converter', tag: 'TEXT' },
+    { href: 'text-to-pdf.html', name: 'Text to PDF', tag: 'PDF' },
+    { href: 'text-to-speech.html', name: 'Text to Speech', tag: 'AUDIO' },
+    { href: 'base64-to-image.html', name: 'Base64 to Image', tag: 'IMAGE' }
+  ];
+
+  // Contextual Samples for existing tools lacking built-in Sample buttons
+  var TOOL_SAMPLES = {
+    'case-converter.html': 'codathode offline browser utilities: Pure_HTML_CSS_and_Vanilla_JS',
+    'word-counter.html': 'Codathode runs completely inside your browser memory.\n\nNo network requests, no telemetry beacons, and zero account prompts. Every keystroke stays strictly on your machine for instantaneous analysis.',
+    'base64.html': 'Codathode — Zero Telemetry Client-Side Utilities (UTF-8 ✓)',
+    'text-to-binary.html': 'Codathode 2026',
+    'html-entity.html': '<div class="notice">5 < 10 & "Codathode" > \'All\'</div>',
+    'url-encoder.html': 'https://unbreakablebroken.github.io/Codathode/?search=json formatter&theme=green',
+    'hash-generator.html': 'hello-codathode-offline-hash-check',
+    'css-minifier.html': '/* Card layout */\n.card {\n  background-color: #0C2D24;\n  border: 1px solid rgba(216, 242, 222, 0.13);\n  padding: 24px 32px;\n}',
+    'regex-tester.html': { first: '\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b', second: 'Contact dev@codathode.local or support@example.org for offline notes.' },
+    'diff-checker.html': { first: 'const theme = "green";\nconst offline = true;\nconst tools = 65;', second: 'const theme = "amber";\nconst offline = true;\nconst tools = 73;\nconst focusMode = true;' },
+    'csv-json.html': 'id,name,category,offline\n009,JSON Formatter,Developer,true\n066,EXIF Stripper,Media,true\n073,Local Scratchpad,Text,true',
+    'markdown-previewer.html': '# Codathode Notes\n\n- **100% Client-Side** execution\n- Zero external trackers\n\n```js\nconsole.log("Offline Ready");\n```',
+    'jwt-decoder.html': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDczIiwibmFtZSI6IkNvZGF0aG9kZSIsIm9mZmxpbmUiOnRydWUsImlhdCI6MTc5NTk1MDAwMH0.signature-placeholder',
+    'reading-level.html': 'Software tools should be fast, dependable, and respectful of user privacy. When computation stays inside the browser tab, latency drops to zero and personal files remain on your device.',
+    'extractive-summarizer.html': 'Client-side web applications execute directly inside the user browser without uploading personal files to remote cloud servers. This architecture eliminates network latency and removes privacy risks tied to third-party data retention. By combining standard HTML5, modern CSS variables, and Web APIs such as Canvas and Web Crypto, developers can ship rich utilities that continue working completely offline after installation.',
+    'anagram-solver.html': 'silent',
+    'script-formatter.html': 'INT. STUDY ROOM - NIGHT\nALEX: Did the build pass without any backend?\nMAYA: Every single tool runs right inside browser memory.',
+    'confusable-words.html': 'Their team checked whether there new design would affect the final effect, then accepted every compliment except one.',
+    'reverse-text.html': 'The simpler the better — Codathode',
+    'remove-duplicates.html': 'alpha\nbeta\nalpha\ngamma\nbeta\ndelta',
+    'text-to-speech.html': 'Welcome to Codathode. All utilities run locally in your browser with zero telemetry.',
+    'text-to-pdf.html': 'CODATHODE LOCAL DOCUMENT\n\nPrepared 100% offline in browser memory.\n\n1. Zero server uploads\n2. Instant print or PDF save',
+    'qr-generator.html': 'https://unbreakablebroken.github.io/Codathode/'
+  };
 
   // PWA State
   var deferredInstallPrompt = null;
@@ -194,12 +266,11 @@
         return false;
       });
     }
-    if (isIOSDevice) {
-      openIOSGuide();
-    }
+    if (isIOSDevice) openIOSGuide();
     return Promise.resolve(false);
   }
 
+  // Preferences Helpers
   function getSavedTheme() {
     try {
       var saved = localStorage.getItem(THEME_KEY);
@@ -211,19 +282,110 @@
   function applyTheme(theme) {
     var next = VALID_THEMES.indexOf(theme) !== -1 ? theme : 'green';
     document.documentElement.setAttribute('data-theme', next);
-    try {
-      localStorage.setItem(THEME_KEY, next);
-    } catch (e) {}
-
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
     var metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', THEME_COLORS[next] || '#041E1D');
-    }
-
+    if (metaTheme) metaTheme.setAttribute('content', THEME_COLORS[next] || '#041E1D');
     try {
       window.dispatchEvent(new CustomEvent('codathode:themechange', { detail: { theme: next } }));
     } catch (e) {}
     return next;
+  }
+
+  function getDensity() {
+    try {
+      return localStorage.getItem(DENSITY_KEY) === 'compact' ? 'compact' : 'comfortable';
+    } catch (e) { return 'comfortable'; }
+  }
+
+  function applyDensity(density) {
+    var next = density === 'compact' ? 'compact' : 'comfortable';
+    if (next === 'compact') document.documentElement.setAttribute('data-density', 'compact');
+    else document.documentElement.removeAttribute('data-density');
+    try { localStorage.setItem(DENSITY_KEY, next); } catch (e) {}
+    return next;
+  }
+
+  function getSkipSplash() {
+    try {
+      var v = localStorage.getItem(SKIP_SPLASH_KEY);
+      return (v === 'on' || v === 'session') ? v : 'off';
+    } catch (e) { return 'off'; }
+  }
+
+  function setSkipSplash(mode) {
+    var next = (mode === 'on' || mode === 'session') ? mode : 'off';
+    try { localStorage.setItem(SKIP_SPLASH_KEY, next); } catch (e) {}
+    return next;
+  }
+
+  function getAutosave() {
+    try { return localStorage.getItem(AUTOSAVE_KEY) === 'on' ? 'on' : 'off'; } catch (e) { return 'off'; }
+  }
+
+  function setAutosave(val) {
+    var next = val === 'on' ? 'on' : 'off';
+    try { localStorage.setItem(AUTOSAVE_KEY, next); } catch (e) {}
+    return next;
+  }
+
+  // Pins & Recent Storage
+  function readJsonArr(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+  }
+
+  function getPins() {
+    return readJsonArr(PINS_KEY).filter(function (h) { return !!TOOL_MAP[h]; });
+  }
+
+  function isPinned(href) {
+    return getPins().indexOf(href) !== -1;
+  }
+
+  function togglePin(href) {
+    if (!TOOL_MAP[href]) return false;
+    var pins = getPins();
+    var idx = pins.indexOf(href);
+    var nowPinned;
+    if (idx !== -1) {
+      pins.splice(idx, 1);
+      nowPinned = false;
+    } else {
+      pins.unshift(href);
+      nowPinned = true;
+    }
+    try { localStorage.setItem(PINS_KEY, JSON.stringify(pins)); } catch (e) {}
+    syncPinUI();
+    showToast(nowPinned ? ('Pinned ' + TOOL_MAP[href].name) : ('Unpinned ' + TOOL_MAP[href].name));
+    return nowPinned;
+  }
+
+  function getRecent() {
+    return readJsonArr(RECENT_KEY).filter(function (h) { return !!TOOL_MAP[h]; });
+  }
+
+  function recordRecent(href) {
+    if (!TOOL_MAP[href]) return;
+    var list = getRecent().filter(function (h) { return h !== href; });
+    list.unshift(href);
+    if (list.length > 8) list = list.slice(0, 8);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  // Toast helper
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById('ct-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('is-visible');
+    }, 2200);
   }
 
   function createEl(tag, cls, html) {
@@ -241,7 +403,7 @@
       .replace(/"/g, '&quot;');
   }
 
-  // Global Command Palette state
+  // Command Palette State
   var cmdBackdrop = null;
   var cmdInput = null;
   var cmdList = null;
@@ -253,25 +415,27 @@
     if (!cmdList) return;
     if (cmdMetaCount) {
       cmdMetaCount.textContent = cmdFiltered.length === ALL_SEARCH_ITEMS.length
-        ? '65 TOOLS · WORKSPACE'
+        ? (ORDERED_TOOLS.length + ' TOOLS · WORKSPACE')
         : cmdFiltered.length + (cmdFiltered.length === 1 ? ' MATCH' : ' MATCHES');
     }
 
     if (cmdFiltered.length === 0) {
-      cmdList.innerHTML = '<div class="ct-cmd-empty">No matching utility found. Try keywords like &ldquo;JSON&rdquo;, &ldquo;password&rdquo;, &ldquo;PDF&rdquo;, or &ldquo;bezier&rdquo;.</div>';
+      cmdList.innerHTML = '<div class="ct-cmd-empty">No matching utility found. Try keywords like &ldquo;JSON&rdquo;, &ldquo;password&rdquo;, &ldquo;EXIF&rdquo;, or &ldquo;SQL&rdquo;.</div>';
       return;
     }
 
+    var pins = getPins();
     var html = '';
     for (var i = 0; i < cmdFiltered.length; i++) {
       var item = cmdFiltered[i];
       var selectedCls = i === cmdSelectedIdx ? ' is-selected' : '';
+      var badgePrefix = item._badgeTag ? ('[' + item._badgeTag + '] ') : (pins.indexOf(item.href) !== -1 ? '★ ' : '');
       html +=
         '<a href="' + item.href + '" class="ct-cmd-item' + selectedCls + '" data-cmd-idx="' + i + '">' +
           '<div class="ct-cmd-item-left">' +
             '<span class="ct-cmd-num">' + escapeHtml(item.num) + '</span>' +
             '<div class="ct-cmd-title-wrap">' +
-              '<span class="ct-cmd-title">' + escapeHtml(item.name) + '</span>' +
+              '<span class="ct-cmd-title">' + escapeHtml(badgePrefix + item.name) + '</span>' +
               '<span class="ct-cmd-sub">' + escapeHtml(item.keywords) + '</span>' +
             '</div>' +
           '</div>' +
@@ -284,15 +448,33 @@
     cmdList.innerHTML = html;
 
     var activeRow = cmdList.querySelector('.ct-cmd-item.is-selected');
-    if (activeRow && activeRow.scrollIntoView) {
-      activeRow.scrollIntoView({ block: 'nearest' });
-    }
+    if (activeRow && activeRow.scrollIntoView) activeRow.scrollIntoView({ block: 'nearest' });
   }
 
   function filterCommandPalette(query) {
     var q = (query || '').trim().toLowerCase();
     if (!q) {
-      cmdFiltered = ALL_SEARCH_ITEMS.slice();
+      // Prioritize pinned and recent items at the top
+      var pins = getPins();
+      var recents = getRecent();
+      var prioritized = [];
+      var seen = {};
+      pins.forEach(function (h) {
+        if (TOOL_MAP[h] && !seen[h]) {
+          seen[h] = true;
+          prioritized.push(Object.assign({}, TOOL_MAP[h], { _badgeTag: 'PINNED' }));
+        }
+      });
+      recents.forEach(function (h) {
+        if (TOOL_MAP[h] && !seen[h]) {
+          seen[h] = true;
+          prioritized.push(Object.assign({}, TOOL_MAP[h], { _badgeTag: 'RECENT' }));
+        }
+      });
+      ALL_SEARCH_ITEMS.forEach(function (it) {
+        if (!seen[it.href]) prioritized.push(it);
+      });
+      cmdFiltered = prioritized;
     } else {
       var terms = q.split(/\s+/);
       var exactMatches = [];
@@ -307,11 +489,8 @@
           }
         }
         if (ok) {
-          if (item.name.toLowerCase().indexOf(q) !== -1) {
-            exactMatches.push(item);
-          } else {
-            otherMatches.push(item);
-          }
+          if (item.name.toLowerCase().indexOf(q) !== -1) exactMatches.push(item);
+          else otherMatches.push(item);
         }
       }
       cmdFiltered = exactMatches.concat(otherMatches);
@@ -324,9 +503,7 @@
     if (!cmdBackdrop) return;
     cmdBackdrop.classList.add('is-open');
     if (cmdInput) {
-      if (typeof initialQuery === 'string') {
-        cmdInput.value = initialQuery;
-      }
+      if (typeof initialQuery === 'string') cmdInput.value = initialQuery;
       filterCommandPalette(cmdInput.value);
       setTimeout(function () {
         cmdInput.focus();
@@ -336,8 +513,367 @@
   }
 
   function closeCommandPalette() {
-    if (!cmdBackdrop) return;
-    cmdBackdrop.classList.remove('is-open');
+    if (cmdBackdrop) cmdBackdrop.classList.remove('is-open');
+  }
+
+  function openShortcutsModal() {
+    var el = document.getElementById('ct-kbd-modal');
+    if (el) el.classList.add('is-open');
+  }
+
+  function closeShortcutsModal() {
+    var el = document.getElementById('ct-kbd-modal');
+    if (el) el.classList.remove('is-open');
+  }
+
+  // Tool Chaining Helpers
+  var explicitChainPayload = null;
+  function setChainPayload(text) {
+    explicitChainPayload = String(text || '');
+  }
+
+  function extractCurrentToolOutput() {
+    if (explicitChainPayload) return explicitChainPayload;
+    var preferredIds = [
+      'formattedOutput', 'dstOutput', 'outSql', 'svgOut', 'padArea', 'xmlOutput',
+      'outputText', 'output', 'resultOutput', 'cssOutput', 'encodedOutput',
+      'markdownInput', 'rawInput', 'rawSql', 'srcInput', 'svgIn'
+    ];
+    for (var i = 0; i < preferredIds.length; i++) {
+      var el = document.getElementById(preferredIds[i]);
+      if (el) {
+        var v = ('value' in el ? el.value : el.textContent) || '';
+        if (v.trim()) return v;
+      }
+    }
+    var main = document.querySelector('main');
+    if (!main) return '';
+    var ro = main.querySelector('textarea[readonly], .code-box, pre');
+    if (ro) {
+      var rv = ('value' in ro ? ro.value : ro.textContent) || '';
+      if (rv.trim()) return rv;
+    }
+    var tas = main.querySelectorAll('textarea');
+    for (var j = tas.length - 1; j >= 0; j--) {
+      if (tas[j].value && tas[j].value.trim()) return tas[j].value;
+    }
+    var txtInp = main.querySelector('input[type="text"], input[type="url"]');
+    return txtInp ? txtInp.value : '';
+  }
+
+  function sendOutputTo(targetHref, currentToolName) {
+    var text = extractCurrentToolOutput();
+    if (!text || !text.trim()) {
+      showToast('Enter or generate some output first');
+      return;
+    }
+    try {
+      sessionStorage.setItem(CHAIN_KEY, JSON.stringify({
+        text: text,
+        fromName: currentToolName || 'Previous Tool',
+        ts: Date.now()
+      }));
+    } catch (e) {}
+    window.location.href = targetHref + '#chain';
+  }
+
+  function consumeIncomingChain() {
+    if (window.location.hash !== '#chain') return false;
+    try {
+      var raw = sessionStorage.getItem(CHAIN_KEY);
+      if (!raw) return false;
+      sessionStorage.removeItem(CHAIN_KEY);
+      var payload = JSON.parse(raw);
+      if (!payload || typeof payload.text !== 'string') return false;
+      var main = document.querySelector('main');
+      if (!main) return false;
+      var target =
+        main.querySelector('textarea:not([readonly])') ||
+        main.querySelector('input[type="text"], input[type="url"], input[type="search"]');
+      if (target) {
+        target.value = payload.text;
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        target.dispatchEvent(new Event('change', { bubbles: true }));
+        var actionBtn = main.querySelector('.btn-primary');
+        if (actionBtn && !/copy|download|clear/i.test(actionBtn.textContent || '')) {
+          setTimeout(function () { actionBtn.click(); }, 40);
+        }
+        setTimeout(function () {
+          showToast('Loaded payload from ' + (payload.fromName || 'previous tool'));
+        }, 80);
+        if (history.replaceState) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  // Contextual Sample Injector
+  function applySampleForPage(currentPage) {
+    var sample = TOOL_SAMPLES[currentPage];
+    var main = document.querySelector('main');
+    if (!sample || !main) return;
+    var tas = main.querySelectorAll('textarea:not([readonly])');
+    if (typeof sample === 'object' && !Array.isArray(sample)) {
+      var f1 = tas[0] || main.querySelector('input[type="text"]');
+      var f2 = tas[1] || main.querySelectorAll('input[type="text"]')[1];
+      if (f1) {
+        f1.value = sample.first || '';
+        f1.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (f2) {
+        f2.value = sample.second || '';
+        f2.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    } else {
+      var target = tas[0] || main.querySelector('input[type="text"], input[type="url"]');
+      if (target) {
+        target.value = sample;
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        target.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+    var primaryBtn = main.querySelector('.btn-primary');
+    if (primaryBtn && !/copy|download|clear/i.test(primaryBtn.textContent || '')) {
+      setTimeout(function () { primaryBtn.click(); }, 30);
+    }
+    showToast('Sample loaded');
+  }
+
+  // Optional Draft Auto-Save per Tool
+  function bindDraftAutosave(currentPage) {
+    if (!TOOL_MAP[currentPage] || getAutosave() !== 'on') return;
+    var main = document.querySelector('main');
+    if (!main) return;
+    var key = DRAFT_PREFIX + currentPage;
+    var fields = main.querySelectorAll('textarea:not([readonly]), input:not([type="file"]):not([type="button"]):not([type="submit"]), select');
+    if (!fields.length) return;
+
+    // Skip tools that already manage their own storage (scratchpad, xml-sitemap)
+    if (currentPage === 'scratchpad.html' || currentPage === 'xml-sitemap.html') return;
+
+    try {
+      var savedRaw = localStorage.getItem(key);
+      if (savedRaw && window.location.hash !== '#chain') {
+        var saved = JSON.parse(savedRaw);
+        fields.forEach(function (el, idx) {
+          var idKey = el.id || ('idx_' + idx);
+          if (saved[idKey] !== undefined) {
+            if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!saved[idKey];
+            else el.value = saved[idKey];
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        });
+      }
+    } catch (e) {}
+
+    var saveTimer = null;
+    function saveNow() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        var snap = {};
+        fields.forEach(function (el, idx) {
+          var idKey = el.id || ('idx_' + idx);
+          snap[idKey] = (el.type === 'checkbox' || el.type === 'radio') ? !!el.checked : el.value;
+        });
+        try { localStorage.setItem(key, JSON.stringify(snap)); } catch (e) {}
+      }, 220);
+    }
+
+    fields.forEach(function (el) {
+      el.addEventListener('input', saveNow);
+      el.addEventListener('change', saveNow);
+    });
+  }
+
+  // Sync Pins UI across Subbar & Home Page Cards
+  function syncPinUI() {
+    var pins = getPins();
+    var currentPage = getCurrentPage();
+    var subPinBtn = document.getElementById('ct-sub-pin-btn');
+    if (subPinBtn) {
+      var p = pins.indexOf(currentPage) !== -1;
+      subPinBtn.classList.toggle('is-pinned', p);
+      subPinBtn.textContent = p ? '★ PINNED' : '☆ PIN';
+    }
+    var cardBtns = document.querySelectorAll('.ct-card-pin');
+    for (var i = 0; i < cardBtns.length; i++) {
+      var href = cardBtns[i].getAttribute('data-pin-href');
+      var pinned = pins.indexOf(href) !== -1;
+      cardBtns[i].classList.toggle('is-pinned', pinned);
+      cardBtns[i].textContent = pinned ? '★' : '☆';
+      cardBtns[i].title = pinned ? 'Unpin tool' : 'Pin tool';
+    }
+    renderPinnedHomeStrip();
+  }
+
+  function renderPinnedHomeStrip() {
+    var strip = document.getElementById('ct-pinned-strip');
+    if (!strip) return;
+    var pins = getPins();
+    var recents = getRecent().filter(function (h) { return pins.indexOf(h) === -1; }).slice(0, 5);
+    var combined = [];
+    pins.forEach(function (h) { combined.push({ tool: TOOL_MAP[h], tag: '★ PINNED' }); });
+    recents.forEach(function (h) { combined.push({ tool: TOOL_MAP[h], tag: 'RECENT' }); });
+
+    if (!combined.length) {
+      strip.style.display = 'none';
+      return;
+    }
+
+    var searchInput = document.getElementById('home-instant-search');
+    if (searchInput && searchInput.value.trim().length > 0) {
+      strip.style.display = 'none';
+      return;
+    }
+
+    strip.style.display = 'flex';
+    var row = strip.querySelector('.ct-pinned-row');
+    if (!row) return;
+    row.innerHTML = combined.map(function (entry) {
+      var t = entry.tool;
+      return '<a href="' + t.href + '" class="ct-pinned-chip"><span class="ct-pinned-tag">' + entry.tag + '</span><span>' + escapeHtml(t.name) + '</span></a>';
+    }).join('');
+  }
+
+  function decorateHomeCards() {
+    if (getCurrentPage() !== 'index.html') return;
+    var cards = document.querySelectorAll('.tool-card');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var href = (card.getAttribute('href') || '').toLowerCase();
+      if (!TOOL_MAP[href] || card.querySelector('.ct-card-pin')) continue;
+      var bottom = card.querySelector('.tool-card-bottom');
+      if (bottom) {
+        var btn = createEl('button', 'ct-card-pin');
+        btn.type = 'button';
+        btn.setAttribute('data-pin-href', href);
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          togglePin(this.getAttribute('data-pin-href'));
+        });
+        bottom.appendChild(btn);
+      }
+    }
+
+    var jumpbar = document.querySelector('.category-jumpbar');
+    if (jumpbar && jumpbar.parentNode && !document.getElementById('ct-pinned-strip')) {
+      var strip = createEl('section', 'ct-pinned-strip');
+      strip.id = 'ct-pinned-strip';
+      strip.setAttribute('aria-label', 'Pinned and recent utilities');
+      strip.innerHTML =
+        '<div class="ct-pinned-head">' +
+          '<span>PINNED &amp; RECENTLY USED</span>' +
+          '<button type="button" id="ct-clear-recent-btn" class="ct-nav-link" style="font-size:0.65rem;">CLEAR RECENT</button>' +
+        '</div>' +
+        '<div class="ct-pinned-row"></div>';
+      jumpbar.parentNode.insertBefore(strip, jumpbar);
+      var clr = document.getElementById('ct-clear-recent-btn');
+      if (clr) {
+        clr.addEventListener('click', function () {
+          try { localStorage.removeItem(RECENT_KEY); } catch (e) {}
+          syncPinUI();
+        });
+      }
+    }
+
+    var searchInput = document.getElementById('home-instant-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', renderPinnedHomeStrip);
+    }
+    syncPinUI();
+  }
+
+  // Export / Import / Wipe / Precache APIs
+  function exportBackup() {
+    var data = {
+      app: 'Codathode',
+      exportedAt: new Date().toISOString(),
+      theme: getSavedTheme(),
+      density: getDensity(),
+      skipSplash: getSkipSplash(),
+      autosave: getAutosave(),
+      pins: getPins(),
+      recent: getRecent(),
+      scratchpad: null
+    };
+    try {
+      var sp = localStorage.getItem('codathode_scratchpad_v1');
+      if (sp) data.scratchpad = JSON.parse(sp);
+    } catch (e) {}
+    return JSON.stringify(data, null, 2);
+  }
+
+  function importBackup(jsonStr) {
+    var data = JSON.parse(jsonStr);
+    if (!data || data.app !== 'Codathode') throw new Error('Invalid Codathode backup file.');
+    if (data.theme) applyTheme(data.theme);
+    if (data.density) applyDensity(data.density);
+    if (data.skipSplash) setSkipSplash(data.skipSplash);
+    if (data.autosave) setAutosave(data.autosave);
+    if (Array.isArray(data.pins)) localStorage.setItem(PINS_KEY, JSON.stringify(data.pins));
+    if (Array.isArray(data.recent)) localStorage.setItem(RECENT_KEY, JSON.stringify(data.recent));
+    if (data.scratchpad) localStorage.setItem('codathode_scratchpad_v1', JSON.stringify(data.scratchpad));
+    syncThemePills(getSavedTheme());
+    syncPinUI();
+    return true;
+  }
+
+  function wipeAllLocalData() {
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('codathode') === 0) keys.push(k);
+      }
+      keys.forEach(function (k) { localStorage.removeItem(k); });
+      sessionStorage.clear();
+    } catch (e) {}
+    applyTheme('green');
+    applyDensity('comfortable');
+    syncThemePills('green');
+    syncPinUI();
+    showToast('All local browser data wiped');
+  }
+
+  function precacheAllPages(onProgress) {
+    if (!('caches' in window)) {
+      return Promise.reject(new Error('Cache Storage API unavailable in this browser.'));
+    }
+    var urls = [
+      'index.html', 'about.html', 'privacy.html', 'settings.html',
+      'codathode-shell.css', 'codathode-shell.js'
+    ].concat(ORDERED_TOOLS.map(function (t) { return t.href; }));
+
+    var done = 0;
+    var okCount = 0;
+    var queue = urls.slice();
+
+    return caches.open(OFFLINE_CACHE_NAME).then(function (cache) {
+      function worker() {
+        if (!queue.length) return Promise.resolve();
+        var nextUrl = queue.shift();
+        return fetch(nextUrl, { cache: 'reload' }).then(function (res) {
+          if (res && res.ok) {
+            okCount++;
+            return cache.put(nextUrl, res);
+          }
+        }).catch(function () {}).then(function () {
+          done++;
+          if (typeof onProgress === 'function') onProgress(done, urls.length, okCount);
+          return worker();
+        });
+      }
+      var workers = [];
+      for (var w = 0; w < 4; w++) workers.push(worker());
+      return Promise.all(workers).then(function () {
+        return { total: urls.length, cached: okCount };
+      });
+    });
   }
 
   var globalListenersBound = false;
@@ -348,22 +884,6 @@
     { href: 'privacy.html', label: 'PRIVACY' },
     { href: 'settings.html', label: 'SETTINGS' }
   ];
-
-  // Ordered flat list of all 65 tools for Prev / Next navigation
-  var ORDERED_TOOLS = [];
-  for (var oi = 0; oi < CATEGORIES.length; oi++) {
-    var oCat = CATEGORIES[oi];
-    for (var oj = 0; oj < oCat.tools.length; oj++) {
-      var oTool = oCat.tools[oj];
-      ORDERED_TOOLS.push({
-        num: oTool.num,
-        name: oTool.name,
-        href: oTool.href,
-        categoryNum: oCat.num,
-        categoryTitle: oCat.title
-      });
-    }
-  }
 
   function getCurrentPage() {
     var path = window.location.pathname || '/';
@@ -377,7 +897,8 @@
       'ct-sidebar', 'ct-sidebar-backdrop', 'ct-mobile-toggle',
       'ct-topnav', 'ct-megamenu-backdrop', 'ct-megamenu',
       'ct-mobile-menu', 'ct-tool-subbar',
-      'ct-cmd-backdrop', 'ct-ios-modal', 'ct-offline-banner'
+      'ct-cmd-backdrop', 'ct-kbd-modal', 'ct-ios-modal',
+      'ct-offline-banner', 'ct-toast'
     ];
     for (var i = 0; i < ids.length; i++) {
       var el = document.getElementById(ids[i]);
@@ -394,6 +915,7 @@
 
   function initShell() {
     applyTheme(getSavedTheme());
+    applyDensity(getDensity());
     document.documentElement.removeAttribute('data-sidebar');
     removeExistingShellElements();
 
@@ -402,7 +924,6 @@
     var isMac = /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent || '');
     var shortcutLabel = isMac ? '⌘K' : 'CTRL+K';
 
-    // Find active tool metadata if current page is one of the 65 tools
     var activeToolIdx = -1;
     for (var ti = 0; ti < ORDERED_TOOLS.length; ti++) {
       if (ORDERED_TOOLS[ti].href === currentPage) {
@@ -418,24 +939,19 @@
       ? ORDERED_TOOLS[(activeToolIdx + 1) % ORDERED_TOOLS.length]
       : null;
 
+    if (activeTool) recordRecent(activeTool.href);
+
     // ---------------------------------------------------------
     // 1. Upgrade <header> with Unified Top Navigation
     // ---------------------------------------------------------
     var header = document.querySelector('header');
-    var preservedBadge = activeTool ? (activeTool.num + ' / 065') : '65 TOOLS';
+    var totalStr = String(ORDERED_TOOLS.length).padStart(3, '0');
+    var preservedBadge = activeTool ? (activeTool.num + ' / ' + totalStr) : (ORDERED_TOOLS.length + ' TOOLS');
     if (header) {
       var oldMeta = header.querySelector('.header-meta');
-      if (oldMeta) {
-        var spans = oldMeta.querySelectorAll('span');
-        if (spans.length > 0) preservedBadge = spans[spans.length - 1].textContent.trim() || preservedBadge;
-        oldMeta.parentNode.removeChild(oldMeta);
-      }
+      if (oldMeta) oldMeta.parentNode.removeChild(oldMeta);
       var oldNav = header.querySelector('.header-nav');
-      if (oldNav) {
-        var badgeSpan = oldNav.querySelector('.header-badge');
-        if (badgeSpan) preservedBadge = badgeSpan.textContent.trim() || preservedBadge;
-        oldNav.parentNode.removeChild(oldNav);
-      }
+      if (oldNav) oldNav.parentNode.removeChild(oldNav);
 
       var topNav = createEl('nav', 'ct-topnav');
       topNav.id = 'ct-topnav';
@@ -467,6 +983,13 @@
       searchBtn.innerHTML = '<span>SEARCH</span><span class="ct-nav-kbd">' + shortcutLabel + '</span>';
       topNav.appendChild(searchBtn);
 
+      var kbdBtn = createEl('button', 'ct-nav-btn');
+      kbdBtn.id = 'ct-nav-kbd-btn';
+      kbdBtn.type = 'button';
+      kbdBtn.title = 'Keyboard shortcuts (?)';
+      kbdBtn.textContent = '?';
+      topNav.appendChild(kbdBtn);
+
       var pwaBtn = createEl('button', 'ct-nav-btn ct-nav-pwa-btn');
       pwaBtn.id = 'ct-nav-pwa';
       pwaBtn.type = 'button';
@@ -492,9 +1015,30 @@
     }
 
     // ---------------------------------------------------------
-    // 2. Tool Page Breadcrumb & Prev / Next Stepper Bar
+    // 2. Tool Page Context, Pin, Sample, Chain, Focus & Prev/Next Bar
     // ---------------------------------------------------------
     if (activeTool && header && header.parentNode) {
+      var mainEl = document.querySelector('main');
+      var hasBuiltInSample = false;
+      if (mainEl) {
+        var btns = mainEl.querySelectorAll('button');
+        for (var bi = 0; bi < btns.length; bi++) {
+          if (/sample|preset|example|demo/i.test(btns[bi].textContent || '') || btns[bi].id === 'sampleBtn') {
+            hasBuiltInSample = true;
+            break;
+          }
+        }
+      }
+      var showSubSample = !hasBuiltInSample && !!TOOL_SAMPLES[currentPage];
+
+      var chainItemsHtml = '<div class="ct-chain-head">SEND OUTPUT TO TOOL</div>';
+      for (var ch = 0; ch < CHAIN_TARGETS.length; ch++) {
+        var ct = CHAIN_TARGETS[ch];
+        if (ct.href === currentPage) continue;
+        chainItemsHtml += '<button type="button" class="ct-chain-item" data-chain-href="' + ct.href + '"><span>' + escapeHtml(ct.name) + '</span><span style="font-size:0.6rem;opacity:0.65;">' + ct.tag + '</span></button>';
+      }
+
+      var pinned = isPinned(activeTool.href);
       var subbar = createEl('div', 'ct-tool-subbar');
       subbar.id = 'ct-tool-subbar';
       subbar.innerHTML =
@@ -506,15 +1050,22 @@
           '<span class="curr">TOOL ' + escapeHtml(activeTool.num + ' · ' + activeTool.name) + '</span>' +
         '</div>' +
         '<div class="ct-tool-stepper">' +
-          '<a href="' + prevTool.href + '" class="ct-step-link" title="Previous: ' + escapeHtml(prevTool.name) + '"><span>←</span><span class="ct-step-name">' + escapeHtml(prevTool.name) + '</span></a>' +
-          '<button type="button" id="ct-subbar-all-btn" class="ct-step-link">ALL 65 TOOLS ▾</button>' +
-          '<a href="' + nextTool.href + '" class="ct-step-link" title="Next: ' + escapeHtml(nextTool.name) + '"><span class="ct-step-name">' + escapeHtml(nextTool.name) + '</span><span>→</span></a>' +
+          (showSubSample ? '<button type="button" id="ct-sub-sample-btn" class="ct-step-link" title="Load sample data">SAMPLE</button>' : '') +
+          '<button type="button" id="ct-sub-pin-btn" class="ct-step-link' + (pinned ? ' is-pinned' : '') + '" title="Pin to home favorites">' + (pinned ? '★ PINNED' : '☆ PIN') + '</button>' +
+          '<div class="ct-chain-wrap">' +
+            '<button type="button" id="ct-chain-btn" class="ct-step-link" aria-expanded="false" title="Send current output into another tool">SEND TO ▾</button>' +
+            '<div class="ct-chain-menu" id="ct-chain-menu">' + chainItemsHtml + '</div>' +
+          '</div>' +
+          '<button type="button" id="ct-focus-btn" class="ct-step-link" title="Toggle distraction-free focus mode (Alt+F)">FOCUS</button>' +
+          '<a href="' + prevTool.href + '" id="ct-prev-tool" class="ct-step-link" title="Previous: ' + escapeHtml(prevTool.name) + ' (Alt+←)"><span>←</span><span class="ct-step-name">' + escapeHtml(prevTool.name) + '</span></a>' +
+          '<button type="button" id="ct-subbar-all-btn" class="ct-step-link">ALL ' + ORDERED_TOOLS.length + ' TOOLS ▾</button>' +
+          '<a href="' + nextTool.href + '" id="ct-next-tool" class="ct-step-link" title="Next: ' + escapeHtml(nextTool.name) + ' (Alt+→)"><span class="ct-step-name">' + escapeHtml(nextTool.name) + '</span><span>→</span></a>' +
         '</div>';
       header.parentNode.insertBefore(subbar, header.nextSibling);
     }
 
     // ---------------------------------------------------------
-    // 3. All 65 Tools Mega-Menu Panel
+    // 3. All Tools Mega-Menu Panel (5 Themes + All Categories)
     // ---------------------------------------------------------
     var megaBackdrop = createEl('div', 'ct-megamenu-backdrop');
     megaBackdrop.id = 'ct-megamenu-backdrop';
@@ -522,28 +1073,33 @@
     var mega = createEl('div', 'ct-megamenu');
     mega.id = 'ct-megamenu';
     mega.setAttribute('role', 'region');
-    mega.setAttribute('aria-label', 'All 65 tools directory');
+    mega.setAttribute('aria-label', 'All tools directory');
+
+    var themePillsHtml =
+      '<div class="ct-theme-pills" role="group" aria-label="Theme switcher">' +
+        '<button type="button" class="ct-theme-pill' + (activeTheme === 'green' ? ' is-active' : '') + '" data-ct-theme="green"><span class="ct-swatch-dot" style="background:#165448;"></span>Green</button>' +
+        '<button type="button" class="ct-theme-pill' + (activeTheme === 'dark' ? ' is-active' : '') + '" data-ct-theme="dark"><span class="ct-swatch-dot" style="background:#050505;"></span>Dark</button>' +
+        '<button type="button" class="ct-theme-pill' + (activeTheme === 'light' ? ' is-active' : '') + '" data-ct-theme="light"><span class="ct-swatch-dot" style="background:#F3F6F4;"></span>Light</button>' +
+        '<button type="button" class="ct-theme-pill' + (activeTheme === 'amber' ? ' is-active' : '') + '" data-ct-theme="amber"><span class="ct-swatch-dot" style="background:#F59E0B;"></span>Amber</button>' +
+        '<button type="button" class="ct-theme-pill' + (activeTheme === 'contrast' ? ' is-active' : '') + '" data-ct-theme="contrast"><span class="ct-swatch-dot" style="background:#FFFFFF;"></span>High</button>' +
+      '</div>';
 
     var megaHead = createEl('div', 'ct-mega-head');
     megaHead.innerHTML =
       '<div class="ct-mega-search-box">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>' +
-        '<input type="text" id="ct-mega-filter" class="ct-mega-input" placeholder="Filter all 65 tools by name or keyword..." autocomplete="off" spellcheck="false" />' +
+        '<input type="text" id="ct-mega-filter" class="ct-mega-input" placeholder="Filter all ' + ORDERED_TOOLS.length + ' tools by name or keyword..." autocomplete="off" spellcheck="false" />' +
       '</div>' +
       '<div class="ct-mega-controls">' +
-        '<div class="ct-theme-pills" role="group" aria-label="Theme switcher">' +
-          '<button type="button" class="ct-theme-pill' + (activeTheme === 'green' ? ' is-active' : '') + '" data-ct-theme="green"><span class="ct-swatch-dot" style="background:#165448;"></span>Green</button>' +
-          '<button type="button" class="ct-theme-pill' + (activeTheme === 'dark' ? ' is-active' : '') + '" data-ct-theme="dark"><span class="ct-swatch-dot" style="background:#050505;"></span>Dark</button>' +
-          '<button type="button" class="ct-theme-pill' + (activeTheme === 'light' ? ' is-active' : '') + '" data-ct-theme="light"><span class="ct-swatch-dot" style="background:#F3F6F4;"></span>Light</button>' +
-        '</div>' +
+        themePillsHtml +
         '<a href="index.html" class="ct-nav-link">DIRECTORY →</a>' +
       '</div>';
     mega.appendChild(megaHead);
 
     var megaBody = createEl('div', 'ct-mega-body');
     var megaGrid = createEl('div', 'ct-mega-grid');
-    for (var ci = 0; ci < CATEGORIES.length; ci++) {
-      var cat = CATEGORIES[ci];
+    for (var mcIdx = 0; mcIdx < CATEGORIES.length; mcIdx++) {
+      var cat = CATEGORIES[mcIdx];
       var catSec = createEl('div', 'ct-mega-cat');
       var listHtml = '';
       for (var tj = 0; tj < cat.tools.length; tj++) {
@@ -558,7 +1114,7 @@
       }
       catSec.innerHTML =
         '<div class="ct-mega-cat-head">' +
-          '<span><span class="ct-mega-cat-num">' + escapeHtml(cat.num) + ' /</span>' + escapeHtml(cat.title) + '</span>' +
+          '<span><span class="ct-mega-cat-num">' + escapeHtml(cat.num + ' /') + '</span>' + escapeHtml(cat.title) + '</span>' +
           '<span class="ct-mega-cat-count">' + cat.tools.length + '</span>' +
         '</div>' +
         '<div class="ct-mega-list">' + listHtml + '</div>';
@@ -589,11 +1145,7 @@
     var mobThemeHtml =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
         '<span style="font-size:0.68rem;font-weight:700;letter-spacing:0.12em;color:var(--ct-muted);text-transform:uppercase;">THEME</span>' +
-        '<div class="ct-theme-pills">' +
-          '<button type="button" class="ct-theme-pill' + (activeTheme === 'green' ? ' is-active' : '') + '" data-ct-theme="green"><span class="ct-swatch-dot" style="background:#165448;"></span>Green</button>' +
-          '<button type="button" class="ct-theme-pill' + (activeTheme === 'dark' ? ' is-active' : '') + '" data-ct-theme="dark"><span class="ct-swatch-dot" style="background:#050505;"></span>Dark</button>' +
-          '<button type="button" class="ct-theme-pill' + (activeTheme === 'light' ? ' is-active' : '') + '" data-ct-theme="light"><span class="ct-swatch-dot" style="background:#F3F6F4;"></span>Light</button>' +
-        '</div>' +
+        themePillsHtml +
       '</div>';
 
     var mobCatsHtml = '<div class="ct-mob-cats">';
@@ -622,7 +1174,7 @@
     document.body.appendChild(mobileMenu);
 
     // ---------------------------------------------------------
-    // 5. Global Command Palette, iOS Modal & Offline Banner
+    // 5. Global Command Palette, Keyboard Modal, iOS Modal, Toast & Offline Banner
     // ---------------------------------------------------------
     cmdBackdrop = createEl('div', 'ct-cmd-backdrop');
     cmdBackdrop.id = 'ct-cmd-backdrop';
@@ -633,12 +1185,12 @@
       '<div class="ct-cmd-dialog">' +
         '<div class="ct-cmd-head">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>' +
-          '<input type="search" id="ct-cmd-input" class="ct-cmd-input" placeholder="Jump to any tool or keyword (e.g. JSON, password, bezier, PDF)..." autocomplete="off" spellcheck="false" />' +
+          '<input type="search" id="ct-cmd-input" class="ct-cmd-input" placeholder="Jump to any tool or keyword (e.g. JSON, EXIF, cron, SQL, scratchpad)..." autocomplete="off" spellcheck="false" />' +
           '<button type="button" id="ct-cmd-esc" class="ct-cmd-esc">ESC</button>' +
         '</div>' +
         '<div class="ct-cmd-meta">' +
           '<span>INSTANT COMMAND PALETTE</span>' +
-          '<span id="ct-cmd-count">65 TOOLS · WORKSPACE</span>' +
+          '<span id="ct-cmd-count">' + ORDERED_TOOLS.length + ' TOOLS · WORKSPACE</span>' +
         '</div>' +
         '<div class="ct-cmd-list" id="ct-cmd-list"></div>' +
         '<div class="ct-cmd-foot">' +
@@ -657,6 +1209,27 @@
     cmdMetaCount = document.getElementById('ct-cmd-count');
     var cmdEscBtn = document.getElementById('ct-cmd-esc');
 
+    var kbdModal = createEl('div', 'ct-kbd-modal');
+    kbdModal.id = 'ct-kbd-modal';
+    kbdModal.setAttribute('role', 'dialog');
+    kbdModal.setAttribute('aria-modal', 'true');
+    kbdModal.setAttribute('aria-label', 'Keyboard shortcuts');
+    kbdModal.innerHTML =
+      '<div class="ct-cmd-dialog" style="max-width:480px;">' +
+        '<div class="ct-cmd-head">' +
+          '<span style="font-size:0.8rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;flex:1;">Keyboard Shortcuts</span>' +
+          '<button type="button" id="ct-kbd-close" class="ct-cmd-esc">ESC</button>' +
+        '</div>' +
+        '<div class="ct-kbd-rows">' +
+          '<div class="ct-kbd-row"><span>Open Quick Search Palette</span><span class="ct-kbd-keys">' + shortcutLabel + '</span></div>' +
+          '<div class="ct-kbd-row"><span>Previous / Next Tool</span><span class="ct-kbd-keys">ALT + ← / →</span></div>' +
+          '<div class="ct-kbd-row"><span>Toggle Distraction-Free Focus</span><span class="ct-kbd-keys">ALT + F</span></div>' +
+          '<div class="ct-kbd-row"><span>Show Keyboard Shortcuts</span><span class="ct-kbd-keys">?</span></div>' +
+          '<div class="ct-kbd-row"><span>Close Panels / Exit Focus Mode</span><span class="ct-kbd-keys">ESC</span></div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(kbdModal);
+
     var iosModal = createEl('div', 'ct-ios-modal');
     iosModal.id = 'ct-ios-modal';
     iosModal.setAttribute('role', 'dialog');
@@ -668,11 +1241,16 @@
         '<div class="ct-ios-steps">' +
           '<span>1. Tap the <strong>Share</strong> icon in Safari&rsquo;s toolbar.</span>' +
           '<span>2. Scroll down and choose <strong>Add to Home Screen</strong>.</span>' +
-          '<span>3. Tap <strong>Add</strong> to launch all 65 tools 100% offline.</span>' +
+          '<span>3. Tap <strong>Add</strong> to launch all ' + ORDERED_TOOLS.length + ' tools 100% offline.</span>' +
         '</div>' +
         '<button type="button" class="ct-ios-close" id="ct-ios-close">GOT IT</button>' +
       '</div>';
     document.body.appendChild(iosModal);
+
+    var toastEl = createEl('div', 'ct-toast');
+    toastEl.id = 'ct-toast';
+    toastEl.setAttribute('role', 'status');
+    document.body.appendChild(toastEl);
 
     var offlineBanner = createEl('div', 'ct-offline-banner');
     offlineBanner.id = 'ct-offline-banner';
@@ -686,7 +1264,6 @@
     window.addEventListener('offline', syncOnlineStatus);
     syncOnlineStatus();
 
-    // Sync header-bottom offset for Mega-Menu & Mobile Menu
     function syncHeaderOffset() {
       if (!header) return;
       var rect = header.getBoundingClientRect();
@@ -714,9 +1291,7 @@
       mega.classList.add('is-open');
       megaBackdrop.classList.add('is-open');
       if (toolsBtn) toolsBtn.setAttribute('aria-expanded', 'true');
-      if (megaFilterInput) {
-        setTimeout(function () { megaFilterInput.focus(); }, 20);
-      }
+      if (megaFilterInput) setTimeout(function () { megaFilterInput.focus(); }, 20);
     }
 
     function toggleMegaMenu() {
@@ -745,8 +1320,58 @@
 
     var navSearchBtn = document.getElementById('ct-nav-search');
     var mobSearchBtn = document.getElementById('ct-mob-search-btn');
+    var navKbdBtn = document.getElementById('ct-nav-kbd-btn');
     if (navSearchBtn) navSearchBtn.addEventListener('click', function () { closeMegaMenu(); openCommandPalette(''); });
     if (mobSearchBtn) mobSearchBtn.addEventListener('click', function () { closeMobileMenu(); openCommandPalette(''); });
+    if (navKbdBtn) navKbdBtn.addEventListener('click', openShortcutsModal);
+
+    // Subbar actions: Sample, Pin, Chain, Focus
+    var subSampleBtn = document.getElementById('ct-sub-sample-btn');
+    if (subSampleBtn) {
+      subSampleBtn.addEventListener('click', function () { applySampleForPage(currentPage); });
+    }
+
+    var subPinBtn = document.getElementById('ct-sub-pin-btn');
+    if (subPinBtn && activeTool) {
+      subPinBtn.addEventListener('click', function () { togglePin(activeTool.href); });
+    }
+
+    var focusBtn = document.getElementById('ct-focus-btn');
+    function toggleFocusMode(forceState) {
+      if (!activeTool) return;
+      var next = typeof forceState === 'boolean'
+        ? forceState
+        : !document.documentElement.classList.contains('ct-focus-mode');
+      document.documentElement.classList.toggle('ct-focus-mode', next);
+      if (focusBtn) {
+        focusBtn.classList.toggle('is-active', next);
+        focusBtn.textContent = next ? 'EXIT FOCUS' : 'FOCUS';
+      }
+      syncHeaderOffset();
+    }
+    if (focusBtn) focusBtn.addEventListener('click', function () { toggleFocusMode(); });
+
+    var chainBtn = document.getElementById('ct-chain-btn');
+    var chainMenu = document.getElementById('ct-chain-menu');
+    if (chainBtn && chainMenu) {
+      chainBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = chainMenu.classList.toggle('is-open');
+        chainBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      chainMenu.addEventListener('click', function (e) {
+        var btn = e.target.closest('.ct-chain-item');
+        if (!btn) return;
+        chainMenu.classList.remove('is-open');
+        sendOutputTo(btn.getAttribute('data-chain-href'), activeTool ? activeTool.name : '');
+      });
+      document.addEventListener('click', function (e) {
+        if (!chainMenu.contains(e.target) && e.target !== chainBtn) {
+          chainMenu.classList.remove('is-open');
+          chainBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
 
     // Mega-Menu live filter
     if (megaFilterInput) {
@@ -794,10 +1419,7 @@
       if (!navPwaBtn) return;
       if (isInstalledApp) {
         navPwaBtn.classList.remove('is-visible');
-      } else if (deferredInstallPrompt) {
-        navPwaBtn.classList.add('is-visible');
-        if (navPwaLabel) navPwaLabel.textContent = 'INSTALL';
-      } else if (isIOSDevice) {
+      } else if (deferredInstallPrompt || isIOSDevice) {
         navPwaBtn.classList.add('is-visible');
         if (navPwaLabel) navPwaLabel.textContent = 'INSTALL';
       } else {
@@ -809,19 +1431,17 @@
 
     var iosCloseBtn = document.getElementById('ct-ios-close');
     if (iosCloseBtn) iosCloseBtn.addEventListener('click', closeIOSGuide);
-    iosModal.addEventListener('click', function (e) {
-      if (e.target === iosModal) closeIOSGuide();
-    });
+    iosModal.addEventListener('click', function (e) { if (e.target === iosModal) closeIOSGuide(); });
+
+    var kbdCloseBtn = document.getElementById('ct-kbd-close');
+    if (kbdCloseBtn) kbdCloseBtn.addEventListener('click', closeShortcutsModal);
+    kbdModal.addEventListener('click', function (e) { if (e.target === kbdModal) closeShortcutsModal(); });
 
     if (cmdEscBtn) cmdEscBtn.addEventListener('click', closeCommandPalette);
-    cmdBackdrop.addEventListener('click', function (e) {
-      if (e.target === cmdBackdrop) closeCommandPalette();
-    });
+    cmdBackdrop.addEventListener('click', function (e) { if (e.target === cmdBackdrop) closeCommandPalette(); });
 
     if (cmdInput) {
-      cmdInput.addEventListener('input', function () {
-        filterCommandPalette(cmdInput.value);
-      });
+      cmdInput.addEventListener('input', function () { filterCommandPalette(cmdInput.value); });
       cmdInput.addEventListener('keydown', function (e) {
         if (e.key === 'ArrowDown') {
           e.preventDefault();
@@ -861,29 +1481,53 @@
       });
     }
 
+    // Fallback global copy toast for older tools lacking a .toast element
+    if (activeTool && !document.querySelector('.toast')) {
+      document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+        if (btn && /\bcopy\b/i.test(btn.textContent || '') && !btn.disabled) {
+          setTimeout(function () {
+            if (!document.getElementById('ct-toast').classList.contains('is-visible')) {
+              showToast('Copied to clipboard');
+            }
+          }, 90);
+        }
+      });
+    }
+
     if (!globalListenersBound) {
       globalListenersBound = true;
       document.addEventListener('keydown', function (e) {
+        var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        var isEditing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+
         if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
           e.preventDefault();
           closeMegaMenu();
           closeMobileMenu();
-          if (cmdBackdrop && cmdBackdrop.classList.contains('is-open')) {
-            closeCommandPalette();
-          } else {
-            openCommandPalette('');
-          }
+          closeShortcutsModal();
+          if (cmdBackdrop && cmdBackdrop.classList.contains('is-open')) closeCommandPalette();
+          else openCommandPalette('');
+        } else if (e.key === '?' && !isEditing && !e.ctrlKey && !e.metaKey) {
+          e.preventDefault();
+          if (kbdModal.classList.contains('is-open')) closeShortcutsModal();
+          else openShortcutsModal();
+        } else if (e.altKey && e.key === 'ArrowLeft') {
+          var prevEl = document.getElementById('ct-prev-tool');
+          if (prevEl) { e.preventDefault(); window.location.href = prevEl.getAttribute('href'); }
+        } else if (e.altKey && e.key === 'ArrowRight') {
+          var nextEl = document.getElementById('ct-next-tool');
+          if (nextEl) { e.preventDefault(); window.location.href = nextEl.getAttribute('href'); }
+        } else if (e.altKey && String(e.key).toLowerCase() === 'f') {
+          if (activeTool) { e.preventDefault(); toggleFocusMode(); }
         } else if (e.key === 'Escape') {
-          var iosEl = document.getElementById('ct-ios-modal');
-          if (cmdBackdrop && cmdBackdrop.classList.contains('is-open')) {
-            closeCommandPalette();
-          } else if (mega.classList.contains('is-open')) {
-            closeMegaMenu();
-          } else if (mobileMenu.classList.contains('is-open')) {
-            closeMobileMenu();
-          } else if (iosEl && iosEl.classList.contains('is-open')) {
-            closeIOSGuide();
-          }
+          if (cmdBackdrop && cmdBackdrop.classList.contains('is-open')) closeCommandPalette();
+          else if (kbdModal.classList.contains('is-open')) closeShortcutsModal();
+          else if (mega.classList.contains('is-open')) closeMegaMenu();
+          else if (mobileMenu.classList.contains('is-open')) closeMobileMenu();
+          else if (chainMenu && chainMenu.classList.contains('is-open')) chainMenu.classList.remove('is-open');
+          else if (iosModal.classList.contains('is-open')) closeIOSGuide();
+          else if (document.documentElement.classList.contains('ct-focus-mode')) toggleFocusMode(false);
         }
       });
 
@@ -893,10 +1537,17 @@
           var nextT = getSavedTheme();
           applyTheme(nextT);
           syncThemePills(nextT);
+        } else if (e.key === DENSITY_KEY) {
+          applyDensity(getDensity());
+        } else if (e.key === PINS_KEY || e.key === RECENT_KEY) {
+          syncPinUI();
         }
       });
     }
 
+    decorateHomeCards();
+    bindDraftAutosave(currentPage);
+    consumeIncomingChain();
     notifyPWAState();
     syncHeaderPWA();
   }
@@ -908,9 +1559,26 @@
       syncThemePills(next);
       return next;
     },
+    getDensity: getDensity,
+    setDensity: applyDensity,
+    getSkipSplash: getSkipSplash,
+    setSkipSplash: setSkipSplash,
+    getAutosave: getAutosave,
+    setAutosave: setAutosave,
+    getPins: getPins,
+    isPinned: isPinned,
+    togglePin: togglePin,
+    getRecent: getRecent,
+    setChainPayload: setChainPayload,
+    toast: showToast,
+    exportBackup: exportBackup,
+    importBackup: importBackup,
+    wipeAllLocalData: wipeAllLocalData,
+    precacheAllPages: precacheAllPages,
     openCommandPalette: openCommandPalette,
     closeCommandPalette: closeCommandPalette,
     categories: CATEGORIES,
+    tools: ORDERED_TOOLS,
     searchItems: ALL_SEARCH_ITEMS,
     pwa: {
       isInstallable: function () { return !!deferredInstallPrompt; },

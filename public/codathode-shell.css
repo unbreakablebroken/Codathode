@@ -1,4 +1,4 @@
-/* CODATHODE SHARED SHELL — THEMES, COMMAND PALETTE & PWA */
+/* CODATHODE SHARED SHELL — THEMES, NAVIGATION, WORKSPACE TOOLS & PWA */
 
 :root,
 :root[data-theme="green"] {
@@ -106,11 +106,116 @@
   --ct-code-info: #0369a1;
 }
 
+:root[data-theme="amber"] {
+  color-scheme: dark;
+  --ct-bg: #120D05;
+  --ct-bg-deep: #0B0702;
+  --ct-card: #1D1509;
+  --ct-card-hover: #261C0D;
+  --ct-accent: #8C4E0E;
+  --ct-accent-hover: #A85E12;
+  --ct-accent-bright: #F59E0B;
+  --ct-on-accent: #FEF3C7;
+  --ct-text: #FDE6B4;
+  --ct-text-strong: #FFFBEB;
+  --ct-muted: #B89456;
+  --ct-border: rgba(253, 230, 180, 0.14);
+  --ct-border-subtle: rgba(253, 230, 180, 0.08);
+  --ct-border-medium: rgba(253, 230, 180, 0.22);
+  --ct-border-strong: rgba(253, 230, 180, 0.34);
+  --ct-border-hover: rgba(253, 230, 180, 0.52);
+  --ct-surface-tint: rgba(253, 230, 180, 0.04);
+  --ct-surface-tint-2: rgba(253, 230, 180, 0.07);
+  --ct-surface-hover: rgba(253, 230, 180, 0.10);
+  --ct-accent-tint: rgba(140, 78, 14, 0.45);
+  --ct-accent-tint-soft: rgba(140, 78, 14, 0.24);
+  --ct-bg-glass: rgba(18, 13, 5, 0.92);
+  --ct-bg-glass-soft: rgba(18, 13, 5, 0.65);
+  --ct-card-glass: rgba(29, 21, 9, 0.65);
+  --ct-splash-glow: rgba(245, 158, 11, 0.24);
+  --ct-grid-line: rgba(253, 230, 180, 0.04);
+  --ct-shadow-card: none;
+  --ct-success: #86efac;
+  --ct-warning: #fbbf24;
+  --ct-danger: #fca5a5;
+  --ct-code-info: #fcd34d;
+}
+
+:root[data-theme="contrast"] {
+  color-scheme: dark;
+  --ct-bg: #000000;
+  --ct-bg-deep: #000000;
+  --ct-card: #09090B;
+  --ct-card-hover: #141418;
+  --ct-accent: #FFFFFF;
+  --ct-accent-hover: #E4E4E7;
+  --ct-accent-bright: #FFFFFF;
+  --ct-on-accent: #000000;
+  --ct-text: #FFFFFF;
+  --ct-text-strong: #FFFFFF;
+  --ct-muted: #D4D4D8;
+  --ct-border: rgba(255, 255, 255, 0.34);
+  --ct-border-subtle: rgba(255, 255, 255, 0.22);
+  --ct-border-medium: rgba(255, 255, 255, 0.48);
+  --ct-border-strong: rgba(255, 255, 255, 0.68);
+  --ct-border-hover: #FFFFFF;
+  --ct-surface-tint: rgba(255, 255, 255, 0.08);
+  --ct-surface-tint-2: rgba(255, 255, 255, 0.12);
+  --ct-surface-hover: rgba(255, 255, 255, 0.16);
+  --ct-accent-tint: rgba(255, 255, 255, 0.22);
+  --ct-accent-tint-soft: rgba(255, 255, 255, 0.14);
+  --ct-bg-glass: rgba(0, 0, 0, 0.96);
+  --ct-bg-glass-soft: rgba(0, 0, 0, 0.85);
+  --ct-card-glass: rgba(9, 9, 11, 0.92);
+  --ct-splash-glow: rgba(255, 255, 255, 0.28);
+  --ct-grid-line: rgba(255, 255, 255, 0.06);
+  --ct-shadow-card: none;
+  --ct-success: #4ade80;
+  --ct-warning: #facc15;
+  --ct-danger: #f87171;
+  --ct-code-info: #60a5fa;
+}
+
 body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Light-mode refinements for existing card shadows, splash emblem, and contrast */
+/* Compact Density Mode */
+:root[data-density="compact"] main {
+  padding-top: 32px !important;
+  padding-bottom: 48px !important;
+}
+:root[data-density="compact"] .hero-split {
+  margin-bottom: 28px !important;
+}
+:root[data-density="compact"] .tool-canvas {
+  padding: 22px !important;
+  gap: 16px !important;
+}
+:root[data-density="compact"] .tool-card {
+  padding: 18px !important;
+}
+:root[data-density="compact"] .tools-grid {
+  gap: 12px !important;
+}
+
+/* Distraction-Free Focus Mode */
+html.ct-focus-mode header,
+html.ct-focus-mode footer,
+html.ct-focus-mode .hero-kicker,
+html.ct-focus-mode .hero-split {
+  display: none !important;
+}
+html.ct-focus-mode .ct-tool-subbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+}
+html.ct-focus-mode main {
+  padding-top: 28px !important;
+}
+
+/* Light & Contrast mode refinements */
 :root[data-theme="light"] .tool-card,
 :root[data-theme="light"] .tool-canvas,
 :root[data-theme="light"] .about-card,
@@ -136,7 +241,15 @@ body {
 :root[data-theme="light"] .pill-btn.active,
 :root[data-theme="light"] .preset-btn.active,
 :root[data-theme="light"] .chip-btn.active,
-:root[data-theme="light"] .unit-btn.active {
+:root[data-theme="light"] .unit-btn.active,
+:root[data-theme="contrast"] .btn-primary,
+:root[data-theme="contrast"] .mode-btn.active,
+:root[data-theme="contrast"] .tab-btn.active,
+:root[data-theme="contrast"] .toggle-btn.active,
+:root[data-theme="contrast"] .pill-btn.active,
+:root[data-theme="contrast"] .preset-btn.active,
+:root[data-theme="contrast"] .chip-btn.active,
+:root[data-theme="contrast"] .unit-btn.active {
   color: var(--ct-on-accent) !important;
 }
 
@@ -165,8 +278,11 @@ body {
   .ct-mobile-menu,
   .ct-tool-subbar,
   .ct-cmd-backdrop,
+  .ct-kbd-modal,
   .ct-ios-modal,
-  .ct-offline-banner {
+  .ct-offline-banner,
+  .ct-toast,
+  .ct-pinned-strip {
     display: none !important;
   }
 }
@@ -322,7 +438,7 @@ body {
   height: 14px;
 }
 
-/* Tool Page Context & Prev/Next Bar */
+/* Tool Page Context, Workspace Actions & Prev/Next Bar */
 .ct-tool-subbar {
   width: 100%;
   background-color: var(--ct-bg-deep);
@@ -331,7 +447,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
@@ -391,19 +507,163 @@ body {
   text-transform: uppercase;
   cursor: pointer;
   transition: all 0.14s ease;
-  max-width: 210px;
+  max-width: 200px;
+  white-space: nowrap;
 }
 
-.ct-step-link:hover {
+.ct-step-link:hover,
+.ct-step-link.is-active {
   color: var(--ct-text);
   border-color: var(--ct-border-strong);
   background-color: var(--ct-surface-hover);
+}
+
+.ct-step-link.is-pinned {
+  background-color: var(--ct-accent);
+  color: var(--ct-on-accent);
+  border-color: var(--ct-border-strong);
 }
 
 .ct-step-name {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Tool Chaining Dropdown */
+.ct-chain-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.ct-chain-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 240px;
+  background-color: var(--ct-card);
+  border: 1px solid var(--ct-border-strong);
+  border-radius: 5px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+  padding: 6px;
+  z-index: 95;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.ct-chain-menu.is-open {
+  display: flex;
+}
+
+.ct-chain-head {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ct-muted);
+  padding: 6px 8px 4px 8px;
+}
+
+.ct-chain-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 9px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ct-text);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ct-chain-item:hover {
+  background-color: var(--ct-accent);
+  color: var(--ct-on-accent);
+}
+
+/* Pinned & Recent Home Strip */
+.ct-pinned-strip {
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  background-color: var(--ct-card);
+  border: 1px solid var(--ct-border);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ct-pinned-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ct-muted);
+}
+
+.ct-pinned-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ct-pinned-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: var(--ct-bg);
+  border: 1px solid var(--ct-border-medium);
+  border-radius: 4px;
+  color: var(--ct-text);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.ct-pinned-chip:hover {
+  border-color: var(--ct-border-hover);
+  background-color: var(--ct-surface-hover);
+}
+
+.ct-pinned-tag {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: var(--ct-muted);
+}
+
+.ct-card-pin {
+  background: transparent;
+  border: 1px solid var(--ct-border);
+  border-radius: 3px;
+  color: var(--ct-muted);
+  font-size: 0.75rem;
+  line-height: 1;
+  padding: 3px 6px;
+  cursor: pointer;
+  margin-left: 8px;
+  transition: all 0.12s ease;
+}
+
+.ct-card-pin:hover,
+.ct-card-pin.is-pinned {
+  color: var(--ct-on-accent);
+  background-color: var(--ct-accent);
+  border-color: var(--ct-border-strong);
 }
 
 /* Mega-Menu & Backdrop */
@@ -510,19 +770,20 @@ body {
   border: 1px solid var(--ct-border);
   border-radius: 4px;
   padding: 3px;
+  flex-wrap: wrap;
 }
 
 .ct-theme-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 9px;
+  padding: 5px 8px;
   border: none;
   border-radius: 3px;
   background: transparent;
   color: var(--ct-muted);
   font-family: inherit;
-  font-size: 0.65rem;
+  font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -773,9 +1034,10 @@ body {
 }
 
 /* ============================================================
-   GLOBAL CTRL+K COMMAND PALETTE MODAL
+   GLOBAL CTRL+K COMMAND PALETTE & KEYBOARD SHORTCUTS MODAL
    ============================================================ */
-.ct-cmd-backdrop {
+.ct-cmd-backdrop,
+.ct-kbd-modal {
   position: fixed;
   inset: 0;
   z-index: 160;
@@ -787,11 +1049,13 @@ body {
   padding: 10vh 20px 24px 20px;
 }
 
-:root[data-theme="light"] .ct-cmd-backdrop {
+:root[data-theme="light"] .ct-cmd-backdrop,
+:root[data-theme="light"] .ct-kbd-modal {
   background-color: rgba(11, 34, 29, 0.35);
 }
 
-.ct-cmd-backdrop.is-open {
+.ct-cmd-backdrop.is-open,
+.ct-kbd-modal.is-open {
   display: flex;
 }
 
@@ -1021,8 +1285,42 @@ body {
   gap: 14px;
 }
 
+.ct-kbd-rows {
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ct-kbd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ct-border-subtle);
+  font-size: 0.84rem;
+}
+
+.ct-kbd-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.ct-kbd-keys {
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background-color: var(--ct-bg);
+  border: 1px solid var(--ct-border-medium);
+  color: var(--ct-text);
+  white-space: nowrap;
+}
+
 /* ============================================================
-   IOS INSTALL GUIDE MODAL & OFFLINE INDICATOR
+   IOS INSTALL GUIDE MODAL, TOAST & OFFLINE INDICATOR
    ============================================================ */
 .ct-ios-modal {
   position: fixed;
@@ -1096,10 +1394,31 @@ body {
   cursor: pointer;
 }
 
+.ct-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 180;
+  padding: 11px 18px;
+  border-radius: 4px;
+  background-color: var(--ct-accent);
+  color: var(--ct-on-accent);
+  border: 1px solid var(--ct-border-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  display: none;
+}
+
+.ct-toast.is-visible {
+  display: block;
+}
+
 .ct-offline-banner {
   position: fixed;
   bottom: 18px;
-  right: 18px;
+  left: 18px;
   z-index: 150;
   display: none;
   align-items: center;
@@ -1127,4 +1446,3 @@ body {
   background-color: var(--ct-warning);
   flex-shrink: 0;
 }
-

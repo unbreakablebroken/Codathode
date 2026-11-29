@@ -12,12 +12,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Codathode" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <meta name="description" content="Customize your Codathode appearance across Green, Dark (Black), and Light themes plus collapsible sidebar preferences." />
+  <meta name="description" content="Customize your Codathode appearance across 5 themes, UI density, splash skip, draft auto-save, offline pre-caching, and local workspace backups." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script>
-    (function(){try{var t=localStorage.getItem('codathode_theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light'||t==='green')?t:'green');}catch(e){}})();
+    (function(){try{var t=localStorage.getItem('codathode_theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light'||t==='green'||t==='amber'||t==='contrast')?t:'green');if(localStorage.getItem('codathode_density')==='compact')document.documentElement.setAttribute('data-density','compact');}catch(e){}})();
   </script>
   <link rel="stylesheet" href="codathode-shell.css" />
   <script src="codathode-shell.js" defer></script>
@@ -212,8 +212,8 @@
     /* THEME CARDS GRID */
     .themes-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
     }
 
     .theme-card {
@@ -310,6 +310,18 @@
     .preview-light .mock-bar { background-color: #0B221D; }
     .preview-light .mock-card { background-color: #FFFFFF; border: 1px solid rgba(11,34,29,0.14); }
     .preview-light .mock-btn { background-color: #165448; color: #FFFFFF; }
+
+    .preview-amber { background-color: #120D05; }
+    .preview-amber .mock-line { background-color: #B89456; }
+    .preview-amber .mock-bar { background-color: #FDE6B4; }
+    .preview-amber .mock-card { background-color: #1D1509; border: 1px solid rgba(253,230,180,0.16); }
+    .preview-amber .mock-btn { background-color: #8C4E0E; color: #FEF3C7; }
+
+    .preview-contrast { background-color: #000000; }
+    .preview-contrast .mock-line { background-color: #D4D4D8; }
+    .preview-contrast .mock-bar { background-color: #FFFFFF; }
+    .preview-contrast .mock-card { background-color: #09090B; border: 1px solid rgba(255,255,255,0.48); }
+    .preview-contrast .mock-btn { background-color: #FFFFFF; color: #000000; }
 
     .theme-card-top {
       display: flex;
@@ -469,9 +481,78 @@
       border-color: var(--ct-border-hover, rgba(216, 242, 222, 0.45));
     }
 
-    .btn-primary[disabled] {
+    .btn-primary[disabled],
+    .btn-secondary[disabled] {
       opacity: 0.55;
       cursor: default;
+    }
+
+    .btn-danger {
+      background-color: transparent;
+      color: var(--ct-danger, #ff9b9b);
+      border: 1px solid rgba(255, 155, 155, 0.42);
+      border-radius: 4px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-danger:hover,
+    .btn-danger.is-armed {
+      background-color: rgba(255, 155, 155, 0.16);
+      border-color: var(--ct-danger, #ff9b9b);
+    }
+
+    .pref-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cache-progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px 18px;
+      background-color: var(--ct-bg, #041E1D);
+      border: 1px solid var(--ct-border, rgba(216, 242, 222, 0.13));
+      border-radius: 5px;
+    }
+
+    .cache-progress-wrap.is-visible {
+      display: flex;
+    }
+
+    .cache-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ct-muted, #86A99A);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cache-progress-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--ct-border, rgba(216, 242, 222, 0.13));
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .cache-progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--ct-text, #D8F2DE);
+      transition: width 0.12s linear;
     }
 
     .privacy-note {
@@ -549,7 +630,7 @@
       <a href="about.html">ABOUT</a>
       <a href="privacy.html">PRIVACY</a>
       <a href="settings.html" class="active">SETTINGS</a>
-      <span class="header-badge">65 TOOLS</span>
+      <span class="header-badge">73 TOOLS</span>
     </nav>
   </header>
 
@@ -561,9 +642,9 @@
     </div>
 
     <div class="hero-split">
-      <h1 class="hero-heading">SETTINGS &amp;<br />THEMES.</h1>
+      <h1 class="hero-heading">SETTINGS &amp;<br />WORKSPACE.</h1>
       <p class="hero-sub">
-        Switch seamlessly between Codathode Green, Dark (Black), and Light themes. Your appearance is stored strictly locally in your browser.
+        Customize themes, UI density, splash behavior, draft auto-save, offline pre-caching, and local JSON backups across all 73 browser utilities.
       </p>
     </div>
 
@@ -657,13 +738,111 @@
             <span class="swatch-hex">#F3F6F4 · #0B221D</span>
           </div>
         </button>
+
+        <!-- AMBER TERMINAL THEME -->
+        <button type="button" class="theme-card" data-theme-choice="amber" role="radio" aria-checked="false">
+          <div class="theme-mockup preview-amber" aria-hidden="true">
+            <div class="mock-main">
+              <div class="mock-bar"></div>
+              <div class="mock-card">
+                <div class="mock-line" style="width:68%;"></div>
+                <div class="mock-btn">LAUNCH</div>
+              </div>
+            </div>
+          </div>
+          <div class="theme-card-top">
+            <span class="theme-name">Amber Terminal</span>
+            <span class="theme-status">SELECT</span>
+          </div>
+          <p class="theme-desc">
+            Warm phosphor amber typography on espresso obsidian glass built for distraction-free late-night focus.
+          </p>
+          <div class="swatch-row">
+            <span class="swatch-chip" style="background:#120D05;"></span>
+            <span class="swatch-chip" style="background:#1D1509;"></span>
+            <span class="swatch-chip" style="background:#8C4E0E;"></span>
+            <span class="swatch-chip" style="background:#FDE6B4;"></span>
+            <span class="swatch-hex">#120D05 · #FDE6B4</span>
+          </div>
+        </button>
+
+        <!-- HIGH CONTRAST THEME -->
+        <button type="button" class="theme-card" data-theme-choice="contrast" role="radio" aria-checked="false">
+          <div class="theme-mockup preview-contrast" aria-hidden="true">
+            <div class="mock-main">
+              <div class="mock-bar"></div>
+              <div class="mock-card">
+                <div class="mock-line" style="width:68%;"></div>
+                <div class="mock-btn">LAUNCH</div>
+              </div>
+            </div>
+          </div>
+          <div class="theme-card-top">
+            <span class="theme-name">High Contrast</span>
+            <span class="theme-status">SELECT</span>
+          </div>
+          <p class="theme-desc">
+            Maximum legibility black canvas with pure white crisp borders and WCAG-AAA foreground contrast.
+          </p>
+          <div class="swatch-row">
+            <span class="swatch-chip" style="background:#000000;"></span>
+            <span class="swatch-chip" style="background:#09090B;"></span>
+            <span class="swatch-chip" style="background:#FFFFFF;"></span>
+            <span class="swatch-chip" style="background:#D4D4D8;"></span>
+            <span class="swatch-hex">#000000 · #FFFFFF</span>
+          </div>
+        </button>
       </div>
 
       <div class="privacy-note">
-        <span>ZERO TELEMETRY: Theme preferences persist solely in local browser storage across all 65 utilities.</span>
+        <span>ZERO TELEMETRY: Theme preferences persist solely in local browser storage across all 73 utilities.</span>
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-          <button type="button" id="resetPrefsBtn" class="btn-secondary">RESET DEFAULTS</button>
-          <a href="index.html" style="color:var(--ct-text, #D8F2DE);font-weight:700;text-decoration:none;">← RETURN TO ALL 65 UTILITIES</a>
+          <button type="button" id="resetPrefsBtn" class="btn-secondary">RESET APPEARANCE</button>
+          <a href="index.html" style="color:var(--ct-text, #D8F2DE);font-weight:700;text-decoration:none;">← RETURN TO ALL 73 UTILITIES</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-section" aria-labelledby="workspace-heading">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">02 / WORKSPACE BEHAVIOR</span>
+          <h2 class="section-title" id="workspace-heading">Density, Splash &amp; Drafts</h2>
+        </div>
+        <span class="section-meta">LOCAL PREFERENCES</span>
+      </div>
+
+      <div class="pref-row">
+        <div>
+          <div class="pref-title">UI Spacing Density</div>
+          <div class="pref-desc">Compact tightens header, subbar, and grid padding so more controls fit inside your viewport.</div>
+        </div>
+        <div class="mode-toggle" role="group" aria-label="UI Density">
+          <button type="button" class="mode-btn" data-density-choice="comfortable">COMFORTABLE</button>
+          <button type="button" class="mode-btn" data-density-choice="compact">COMPACT</button>
+        </div>
+      </div>
+
+      <div class="pref-row">
+        <div>
+          <div class="pref-title">Home Intro Splash Screen</div>
+          <div class="pref-desc">Choose whether the animated Codathode boot reticle runs on every visit, once per tab session, or is skipped.</div>
+        </div>
+        <div class="mode-toggle" role="group" aria-label="Splash Screen Behavior">
+          <button type="button" class="mode-btn" data-splash-choice="off">ALWAYS SHOW</button>
+          <button type="button" class="mode-btn" data-splash-choice="session">ONCE / SESSION</button>
+          <button type="button" class="mode-btn" data-splash-choice="on">ALWAYS SKIP</button>
+        </div>
+      </div>
+
+      <div class="pref-row">
+        <div>
+          <div class="pref-title">Tool Draft Auto-Save</div>
+          <div class="pref-desc">When enabled, text and textarea inputs on utilities auto-restore in your browser if you reload or switch tools.</div>
+        </div>
+        <div class="mode-toggle" role="group" aria-label="Tool Draft Auto-Save">
+          <button type="button" class="mode-btn" data-autosave-choice="off">OFF (DEFAULT)</button>
+          <button type="button" class="mode-btn" data-autosave-choice="on">ON</button>
         </div>
       </div>
     </section>
@@ -671,17 +850,17 @@
     <section class="settings-section" aria-labelledby="pwa-heading">
       <div class="section-head">
         <div>
-          <span class="section-kicker">02 / PROGRESSIVE WEB APP</span>
-          <h2 class="section-title" id="pwa-heading">Offline App Installation</h2>
+          <span class="section-kicker">03 / PROGRESSIVE WEB APP</span>
+          <h2 class="section-title" id="pwa-heading">Offline App &amp; Full Suite Cache</h2>
         </div>
-        <span class="section-status" id="pwa-status-badge">OFFLINE READY</span>
+        <span class="section-meta" id="pwa-status-badge">OFFLINE READY</span>
       </div>
 
       <div class="pref-row">
         <div>
           <div class="pref-title">Install Codathode on Your Device</div>
           <div class="pref-desc" id="pwa-install-desc">
-            Install Codathode as a standalone desktop or mobile app to run all 65 utilities 100% offline with zero internet connection.
+            Install Codathode as a standalone desktop or mobile app to run all 73 utilities 100% offline with zero internet connection.
           </div>
         </div>
         <button type="button" id="pwaInstallPageBtn" class="btn-primary">
@@ -692,6 +871,57 @@
           </svg>
           <span id="pwaInstallPageLabel">INSTALL APP</span>
         </button>
+      </div>
+
+      <div class="pref-row">
+        <div>
+          <div class="pref-title">Pre-Cache All 73 Tools for Offline Use</div>
+          <div class="pref-desc">Fetches every standalone tool page and shared shell asset into browser Cache Storage right now before going offline.</div>
+        </div>
+        <button type="button" id="precacheBtn" class="btn-secondary">PRE-CACHE ALL PAGES</button>
+      </div>
+
+      <div class="cache-progress-wrap" id="precacheProgressWrap" aria-live="polite">
+        <div class="cache-progress-meta">
+          <span id="precacheStatusText">PREPARING CACHE...</span>
+          <span id="precacheCountText">0 / 79</span>
+        </div>
+        <div class="cache-progress-track">
+          <div class="cache-progress-fill" id="precacheProgressBar"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-section" aria-labelledby="backup-heading">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">04 / DATA PORTABILITY &amp; PRIVACY</span>
+          <h2 class="section-title" id="backup-heading">Backup &amp; Local Storage</h2>
+        </div>
+        <span class="section-meta" id="backup-status-label">100% CLIENT-SIDE</span>
+      </div>
+
+      <div class="pref-row">
+        <div>
+          <div class="pref-title">Export / Import Preferences &amp; Scratchpad Vault</div>
+          <div class="pref-desc">Save your theme, density, splash preference, pinned favorites, recent tools, and Scratchpad tabs into one portable .json file.</div>
+        </div>
+        <div class="pref-actions">
+          <button type="button" id="exportBackupBtn" class="btn-secondary">EXPORT BACKUP (.JSON)</button>
+          <button type="button" id="importBackupBtn" class="btn-secondary">IMPORT BACKUP</button>
+          <input type="file" id="importBackupInput" accept="application/json,.json" hidden />
+        </div>
+      </div>
+
+      <div class="pref-row">
+        <div>
+          <div class="pref-title">Wipe All Local Browser Data</div>
+          <div class="pref-desc">Immediately clears all Codathode themes, pins, history, saved drafts, and Scratchpad vault tabs from this browser.</div>
+        </div>
+        <div class="pref-actions">
+          <button type="button" id="wipeDataBtn" class="btn-danger">WIPE ALL LOCAL DATA</button>
+          <button type="button" id="wipeCancelBtn" class="btn-secondary" style="display:none;">CANCEL</button>
+        </div>
       </div>
     </section>
   </main>
@@ -710,19 +940,26 @@
   <script>
     (function () {
       var cards = document.querySelectorAll('[data-theme-choice]');
+      var densityBtns = document.querySelectorAll('[data-density-choice]');
+      var splashBtns = document.querySelectorAll('[data-splash-choice]');
+      var autosaveBtns = document.querySelectorAll('[data-autosave-choice]');
       var themeLabel = document.getElementById('active-theme-label');
       var resetBtn = document.getElementById('resetPrefsBtn');
 
       var THEME_LABELS = {
         green: 'GREEN',
         dark: 'DARK (BLACK)',
-        light: 'LIGHT'
+        light: 'LIGHT',
+        amber: 'AMBER TERMINAL',
+        contrast: 'HIGH CONTRAST'
       };
 
       function syncUI() {
-        var currentTheme = window.CodathodeShell
-          ? window.CodathodeShell.getTheme()
-          : (document.documentElement.getAttribute('data-theme') || 'green');
+        var sh = window.CodathodeShell;
+        var currentTheme = sh ? sh.getTheme() : (document.documentElement.getAttribute('data-theme') || 'green');
+        var currentDensity = sh ? sh.getDensity() : (localStorage.getItem('codathode_density') || 'comfortable');
+        var currentSplash = sh ? sh.getSkipSplash() : (localStorage.getItem('codathode_skip_splash') || 'off');
+        var currentAutosave = sh ? sh.getAutosave() : (localStorage.getItem('codathode_autosave') || 'off');
 
         if (themeLabel) {
           themeLabel.textContent = 'CURRENT: ' + (THEME_LABELS[currentTheme] || 'GREEN');
@@ -737,6 +974,16 @@
           if (statusEl) {
             statusEl.textContent = active ? 'ACTIVE' : (choice === 'green' ? 'DEFAULT' : 'SELECT');
           }
+        });
+
+        densityBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-density-choice') === currentDensity);
+        });
+        splashBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-splash-choice') === currentSplash);
+        });
+        autosaveBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-autosave-choice') === currentAutosave);
         });
       }
 
@@ -753,21 +1000,57 @@
         });
       });
 
+      densityBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-density-choice');
+          if (window.CodathodeShell) window.CodathodeShell.setDensity(val);
+          else {
+            localStorage.setItem('codathode_density', val);
+            if (val === 'compact') document.documentElement.setAttribute('data-density', 'compact');
+            else document.documentElement.removeAttribute('data-density');
+          }
+          syncUI();
+        });
+      });
+
+      splashBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-splash-choice');
+          if (window.CodathodeShell) window.CodathodeShell.setSkipSplash(val);
+          else localStorage.setItem('codathode_skip_splash', val);
+          syncUI();
+        });
+      });
+
+      autosaveBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-autosave-choice');
+          if (window.CodathodeShell) window.CodathodeShell.setAutosave(val);
+          else localStorage.setItem('codathode_autosave', val);
+          syncUI();
+        });
+      });
+
       if (resetBtn) {
         resetBtn.addEventListener('click', function () {
           if (window.CodathodeShell) {
             window.CodathodeShell.setTheme('green');
+            window.CodathodeShell.setDensity('comfortable');
+            window.CodathodeShell.toast('Appearance reset to defaults');
           } else {
             document.documentElement.setAttribute('data-theme', 'green');
+            document.documentElement.removeAttribute('data-density');
             localStorage.setItem('codathode_theme', 'green');
+            localStorage.setItem('codathode_density', 'comfortable');
           }
           syncUI();
         });
       }
 
+      // PWA Install
       var pwaBtn = document.getElementById('pwaInstallPageBtn');
       var pwaLabel = document.getElementById('pwaInstallPageLabel');
-      var pwaDesc = document.getElementById('pwaInstallPageDesc') || document.getElementById('pwa-install-desc');
+      var pwaDesc = document.getElementById('pwa-install-desc');
       var pwaBadge = document.getElementById('pwa-status-badge');
 
       function syncPWA() {
@@ -809,6 +1092,124 @@
             pwaDesc.textContent = 'Use your browser address bar install icon (Chrome / Edge) or open this app outside an embedded preview to install directly.';
           }
         });
+      }
+
+      // Pre-Cache All Pages Offline
+      var precacheBtn = document.getElementById('precacheBtn');
+      var precacheWrap = document.getElementById('precacheProgressWrap');
+      var precacheStatus = document.getElementById('precacheStatusText');
+      var precacheCount = document.getElementById('precacheCountText');
+      var precacheBar = document.getElementById('precacheProgressBar');
+
+      if (precacheBtn) {
+        precacheBtn.addEventListener('click', function () {
+          if (!window.CodathodeShell || !window.CodathodeShell.precacheAllPages) return;
+          precacheBtn.disabled = true;
+          precacheBtn.textContent = 'CACHING...';
+          if (precacheWrap) precacheWrap.classList.add('is-visible');
+          if (precacheStatus) precacheStatus.textContent = 'FETCHING STANDALONE PAGES & SHELL ASSETS...';
+          if (precacheBar) precacheBar.style.width = '4%';
+
+          window.CodathodeShell.precacheAllPages(function (done, total, okCount) {
+            var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+            if (precacheBar) precacheBar.style.width = pct + '%';
+            if (precacheCount) precacheCount.textContent = done + ' / ' + total + ' (' + okCount + ' CACHED)';
+          }).then(function (res) {
+            precacheBtn.disabled = false;
+            precacheBtn.textContent = 'RE-CACHE ALL PAGES';
+            if (precacheStatus) precacheStatus.textContent = 'OFFLINE CACHE COMPLETE — ' + res.cached + ' OF ' + res.total + ' ASSETS STORED';
+            if (pwaBadge) pwaBadge.textContent = 'ALL ' + res.cached + ' CACHED';
+            if (window.CodathodeShell.toast) window.CodathodeShell.toast('Cached ' + res.cached + ' pages for offline use');
+          }).catch(function (err) {
+            precacheBtn.disabled = false;
+            precacheBtn.textContent = 'PRE-CACHE ALL PAGES';
+            if (precacheStatus) precacheStatus.textContent = err && err.message ? err.message : 'OFFLINE CACHE FAILED';
+          });
+        });
+      }
+
+      // Backup Export / Import & 2-Step Wipe Data
+      var exportBtn = document.getElementById('exportBackupBtn');
+      var importBtn = document.getElementById('importBackupBtn');
+      var importInput = document.getElementById('importBackupInput');
+      var backupLabel = document.getElementById('backup-status-label');
+      var wipeBtn = document.getElementById('wipeDataBtn');
+      var wipeCancelBtn = document.getElementById('wipeCancelBtn');
+      var wipeArmed = false;
+
+      if (exportBtn) {
+        exportBtn.addEventListener('click', function () {
+          if (!window.CodathodeShell) return;
+          var json = window.CodathodeShell.exportBackup();
+          var blob = new Blob([json], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'codathode-workspace-backup.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          if (backupLabel) backupLabel.textContent = 'BACKUP EXPORTED';
+          window.CodathodeShell.toast('Workspace backup downloaded');
+        });
+      }
+
+      if (importBtn && importInput) {
+        importBtn.addEventListener('click', function () {
+          importInput.value = '';
+          importInput.click();
+        });
+        importInput.addEventListener('change', function () {
+          var file = importInput.files && importInput.files[0];
+          if (!file || !window.CodathodeShell) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              window.CodathodeShell.importBackup(String(reader.result || ''));
+              syncUI();
+              if (backupLabel) backupLabel.textContent = 'BACKUP RESTORED';
+              window.CodathodeShell.toast('Backup restored successfully');
+            } catch (err) {
+              if (backupLabel) backupLabel.textContent = 'INVALID BACKUP FILE';
+              window.CodathodeShell.toast(err && err.message ? err.message : 'Invalid backup file');
+            }
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      function disarmWipe() {
+        wipeArmed = false;
+        if (wipeBtn) {
+          wipeBtn.classList.remove('is-armed');
+          wipeBtn.textContent = 'WIPE ALL LOCAL DATA';
+        }
+        if (wipeCancelBtn) wipeCancelBtn.style.display = 'none';
+      }
+
+      if (wipeBtn) {
+        wipeBtn.addEventListener('click', function () {
+          if (!wipeArmed) {
+            wipeArmed = true;
+            wipeBtn.classList.add('is-armed');
+            wipeBtn.textContent = 'CONFIRM WIPE ALL DATA';
+            if (wipeCancelBtn) wipeCancelBtn.style.display = 'inline-flex';
+            return;
+          }
+          if (window.CodathodeShell) {
+            window.CodathodeShell.wipeAllLocalData();
+          } else {
+            localStorage.clear();
+            sessionStorage.clear();
+          }
+          disarmWipe();
+          syncUI();
+          if (backupLabel) backupLabel.textContent = 'LOCAL DATA WIPED';
+        });
+      }
+      if (wipeCancelBtn) {
+        wipeCancelBtn.addEventListener('click', disarmWipe);
       }
 
       window.addEventListener('codathode:themechange', syncUI);
