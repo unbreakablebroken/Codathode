@@ -342,11 +342,53 @@
 
   var globalListenersBound = false;
 
+  var CORE_NAV_LINKS = [
+    { href: 'index.html', label: 'UTILITIES' },
+    { href: 'about.html', label: 'ABOUT' },
+    { href: 'privacy.html', label: 'PRIVACY' },
+    { href: 'settings.html', label: 'SETTINGS' }
+  ];
+
+  // Ordered flat list of all 65 tools for Prev / Next navigation
+  var ORDERED_TOOLS = [];
+  for (var oi = 0; oi < CATEGORIES.length; oi++) {
+    var oCat = CATEGORIES[oi];
+    for (var oj = 0; oj < oCat.tools.length; oj++) {
+      var oTool = oCat.tools[oj];
+      ORDERED_TOOLS.push({
+        num: oTool.num,
+        name: oTool.name,
+        href: oTool.href,
+        categoryNum: oCat.num,
+        categoryTitle: oCat.title
+      });
+    }
+  }
+
+  function getCurrentPage() {
+    var path = window.location.pathname || '/';
+    var seg = path.split('/').pop();
+    if (!seg || seg === '') return 'index.html';
+    return seg.toLowerCase();
+  }
+
   function removeExistingShellElements() {
-    var ids = ['ct-sidebar', 'ct-sidebar-backdrop', 'ct-mobile-toggle', 'ct-cmd-backdrop', 'ct-ios-modal', 'ct-offline-banner'];
+    var ids = [
+      'ct-sidebar', 'ct-sidebar-backdrop', 'ct-mobile-toggle',
+      'ct-topnav', 'ct-megamenu-backdrop', 'ct-megamenu',
+      'ct-mobile-menu', 'ct-tool-subbar',
+      'ct-cmd-backdrop', 'ct-ios-modal', 'ct-offline-banner'
+    ];
     for (var i = 0; i < ids.length; i++) {
       var el = document.getElementById(ids[i]);
       if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+  }
+
+  function syncThemePills(theme) {
+    var pills = document.querySelectorAll('.ct-theme-pill');
+    for (var i = 0; i < pills.length; i++) {
+      pills[i].classList.toggle('is-active', pills[i].getAttribute('data-ct-theme') === theme);
     }
   }
 
@@ -355,10 +397,233 @@
     document.documentElement.removeAttribute('data-sidebar');
     removeExistingShellElements();
 
+    var currentPage = getCurrentPage();
+    var activeTheme = getSavedTheme();
     var isMac = /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent || '');
-    var shortcutLabel = isMac ? '⌘K' : 'CTRL K';
+    var shortcutLabel = isMac ? '⌘K' : 'CTRL+K';
 
-    // Inject Global Command Palette Modal
+    // Find active tool metadata if current page is one of the 65 tools
+    var activeToolIdx = -1;
+    for (var ti = 0; ti < ORDERED_TOOLS.length; ti++) {
+      if (ORDERED_TOOLS[ti].href === currentPage) {
+        activeToolIdx = ti;
+        break;
+      }
+    }
+    var activeTool = activeToolIdx !== -1 ? ORDERED_TOOLS[activeToolIdx] : null;
+    var prevTool = activeToolIdx !== -1
+      ? ORDERED_TOOLS[(activeToolIdx - 1 + ORDERED_TOOLS.length) % ORDERED_TOOLS.length]
+      : null;
+    var nextTool = activeToolIdx !== -1
+      ? ORDERED_TOOLS[(activeToolIdx + 1) % ORDERED_TOOLS.length]
+      : null;
+
+    // ---------------------------------------------------------
+    // 1. Upgrade <header> with Unified Top Navigation
+    // ---------------------------------------------------------
+    var header = document.querySelector('header');
+    var preservedBadge = activeTool ? (activeTool.num + ' / 065') : '65 TOOLS';
+    if (header) {
+      var oldMeta = header.querySelector('.header-meta');
+      if (oldMeta) {
+        var spans = oldMeta.querySelectorAll('span');
+        if (spans.length > 0) preservedBadge = spans[spans.length - 1].textContent.trim() || preservedBadge;
+        oldMeta.parentNode.removeChild(oldMeta);
+      }
+      var oldNav = header.querySelector('.header-nav');
+      if (oldNav) {
+        var badgeSpan = oldNav.querySelector('.header-badge');
+        if (badgeSpan) preservedBadge = badgeSpan.textContent.trim() || preservedBadge;
+        oldNav.parentNode.removeChild(oldNav);
+      }
+
+      var topNav = createEl('nav', 'ct-topnav');
+      topNav.id = 'ct-topnav';
+      topNav.setAttribute('aria-label', 'Primary navigation');
+
+      var linksWrap = createEl('div', 'ct-topnav-links');
+      var utilActive = currentPage === 'index.html' ? ' is-active' : '';
+      var aboutActive = currentPage === 'about.html' ? ' is-active' : '';
+      var privActive = currentPage === 'privacy.html' ? ' is-active' : '';
+      var setActive = currentPage === 'settings.html' ? ' is-active' : '';
+      var toolsActive = activeTool ? ' is-active' : '';
+
+      linksWrap.innerHTML =
+        '<a href="index.html" class="ct-nav-link' + utilActive + '">UTILITIES</a>' +
+        '<button type="button" id="ct-tools-btn" class="ct-nav-link' + toolsActive + '" aria-expanded="false" aria-controls="ct-megamenu">' +
+          '<span>TOOLS</span>' +
+          '<svg class="ct-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
+        '</button>' +
+        '<a href="about.html" class="ct-nav-link' + aboutActive + '">ABOUT</a>' +
+        '<a href="privacy.html" class="ct-nav-link' + privActive + '">PRIVACY</a>' +
+        '<a href="settings.html" class="ct-nav-link' + setActive + '">SETTINGS</a>';
+
+      topNav.appendChild(linksWrap);
+
+      var searchBtn = createEl('button', 'ct-nav-btn');
+      searchBtn.id = 'ct-nav-search';
+      searchBtn.type = 'button';
+      searchBtn.title = 'Quick Tool Search (' + shortcutLabel + ')';
+      searchBtn.innerHTML = '<span>SEARCH</span><span class="ct-nav-kbd">' + shortcutLabel + '</span>';
+      topNav.appendChild(searchBtn);
+
+      var pwaBtn = createEl('button', 'ct-nav-btn ct-nav-pwa-btn');
+      pwaBtn.id = 'ct-nav-pwa';
+      pwaBtn.type = 'button';
+      pwaBtn.innerHTML = '<span id="ct-nav-pwa-label">INSTALL</span>';
+      topNav.appendChild(pwaBtn);
+
+      var badgeEl = createEl('span', 'ct-nav-badge', escapeHtml(preservedBadge));
+      topNav.appendChild(badgeEl);
+
+      var mobActions = createEl('div', 'ct-mobile-actions');
+      mobActions.innerHTML =
+        '<button type="button" id="ct-mob-search-btn" class="ct-mobile-btn" aria-label="Search tools">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>' +
+          '<span>SEARCH</span>' +
+        '</button>' +
+        '<button type="button" id="ct-mob-menu-btn" class="ct-mobile-btn" aria-expanded="false" aria-controls="ct-mobile-menu">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>' +
+          '<span id="ct-mob-menu-label">MENU</span>' +
+        '</button>';
+      topNav.appendChild(mobActions);
+
+      header.appendChild(topNav);
+    }
+
+    // ---------------------------------------------------------
+    // 2. Tool Page Breadcrumb & Prev / Next Stepper Bar
+    // ---------------------------------------------------------
+    if (activeTool && header && header.parentNode) {
+      var subbar = createEl('div', 'ct-tool-subbar');
+      subbar.id = 'ct-tool-subbar';
+      subbar.innerHTML =
+        '<div class="ct-tool-crumb">' +
+          '<a href="index.html">ALL UTILITIES</a>' +
+          '<span class="sep">/</span>' +
+          '<span>' + escapeHtml(activeTool.categoryNum + ' · ' + activeTool.categoryTitle) + '</span>' +
+          '<span class="sep">/</span>' +
+          '<span class="curr">TOOL ' + escapeHtml(activeTool.num + ' · ' + activeTool.name) + '</span>' +
+        '</div>' +
+        '<div class="ct-tool-stepper">' +
+          '<a href="' + prevTool.href + '" class="ct-step-link" title="Previous: ' + escapeHtml(prevTool.name) + '"><span>←</span><span class="ct-step-name">' + escapeHtml(prevTool.name) + '</span></a>' +
+          '<button type="button" id="ct-subbar-all-btn" class="ct-step-link">ALL 65 TOOLS ▾</button>' +
+          '<a href="' + nextTool.href + '" class="ct-step-link" title="Next: ' + escapeHtml(nextTool.name) + '"><span class="ct-step-name">' + escapeHtml(nextTool.name) + '</span><span>→</span></a>' +
+        '</div>';
+      header.parentNode.insertBefore(subbar, header.nextSibling);
+    }
+
+    // ---------------------------------------------------------
+    // 3. All 65 Tools Mega-Menu Panel
+    // ---------------------------------------------------------
+    var megaBackdrop = createEl('div', 'ct-megamenu-backdrop');
+    megaBackdrop.id = 'ct-megamenu-backdrop';
+
+    var mega = createEl('div', 'ct-megamenu');
+    mega.id = 'ct-megamenu';
+    mega.setAttribute('role', 'region');
+    mega.setAttribute('aria-label', 'All 65 tools directory');
+
+    var megaHead = createEl('div', 'ct-mega-head');
+    megaHead.innerHTML =
+      '<div class="ct-mega-search-box">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>' +
+        '<input type="text" id="ct-mega-filter" class="ct-mega-input" placeholder="Filter all 65 tools by name or keyword..." autocomplete="off" spellcheck="false" />' +
+      '</div>' +
+      '<div class="ct-mega-controls">' +
+        '<div class="ct-theme-pills" role="group" aria-label="Theme switcher">' +
+          '<button type="button" class="ct-theme-pill' + (activeTheme === 'green' ? ' is-active' : '') + '" data-ct-theme="green"><span class="ct-swatch-dot" style="background:#165448;"></span>Green</button>' +
+          '<button type="button" class="ct-theme-pill' + (activeTheme === 'dark' ? ' is-active' : '') + '" data-ct-theme="dark"><span class="ct-swatch-dot" style="background:#050505;"></span>Dark</button>' +
+          '<button type="button" class="ct-theme-pill' + (activeTheme === 'light' ? ' is-active' : '') + '" data-ct-theme="light"><span class="ct-swatch-dot" style="background:#F3F6F4;"></span>Light</button>' +
+        '</div>' +
+        '<a href="index.html" class="ct-nav-link">DIRECTORY →</a>' +
+      '</div>';
+    mega.appendChild(megaHead);
+
+    var megaBody = createEl('div', 'ct-mega-body');
+    var megaGrid = createEl('div', 'ct-mega-grid');
+    for (var ci = 0; ci < CATEGORIES.length; ci++) {
+      var cat = CATEGORIES[ci];
+      var catSec = createEl('div', 'ct-mega-cat');
+      var listHtml = '';
+      for (var tj = 0; tj < cat.tools.length; tj++) {
+        var tool = cat.tools[tj];
+        var isCurr = tool.href === currentPage ? ' is-active' : '';
+        var term = escapeHtml((tool.num + ' ' + tool.name + ' ' + cat.title + ' ' + (tool.keywords || '')).toLowerCase());
+        listHtml +=
+          '<a href="' + tool.href + '" class="ct-mega-item' + isCurr + '" data-mega-term="' + term + '">' +
+            '<span>' + escapeHtml(tool.name) + '</span>' +
+            '<span class="ct-mega-item-num">' + escapeHtml(tool.num) + '</span>' +
+          '</a>';
+      }
+      catSec.innerHTML =
+        '<div class="ct-mega-cat-head">' +
+          '<span><span class="ct-mega-cat-num">' + escapeHtml(cat.num) + ' /</span>' + escapeHtml(cat.title) + '</span>' +
+          '<span class="ct-mega-cat-count">' + cat.tools.length + '</span>' +
+        '</div>' +
+        '<div class="ct-mega-list">' + listHtml + '</div>';
+      megaGrid.appendChild(catSec);
+    }
+    var megaEmpty = createEl('div', 'ct-mega-empty', 'No tools matched your filter. Try pressing Ctrl+K for full command search.');
+    megaBody.appendChild(megaGrid);
+    megaBody.appendChild(megaEmpty);
+    mega.appendChild(megaBody);
+
+    document.body.appendChild(megaBackdrop);
+    document.body.appendChild(mega);
+
+    // ---------------------------------------------------------
+    // 4. Mobile Dropdown Menu Sheet
+    // ---------------------------------------------------------
+    var mobileMenu = createEl('div', 'ct-mobile-menu');
+    mobileMenu.id = 'ct-mobile-menu';
+    mobileMenu.setAttribute('aria-label', 'Mobile navigation');
+
+    var mobCoreHtml = '<div class="ct-mob-links">';
+    for (var mi = 0; mi < CORE_NAV_LINKS.length; mi++) {
+      var ml = CORE_NAV_LINKS[mi];
+      mobCoreHtml += '<a href="' + ml.href + '" class="ct-mob-link' + (currentPage === ml.href ? ' is-active' : '') + '"><span>' + ml.label + '</span><span>→</span></a>';
+    }
+    mobCoreHtml += '</div>';
+
+    var mobThemeHtml =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
+        '<span style="font-size:0.68rem;font-weight:700;letter-spacing:0.12em;color:var(--ct-muted);text-transform:uppercase;">THEME</span>' +
+        '<div class="ct-theme-pills">' +
+          '<button type="button" class="ct-theme-pill' + (activeTheme === 'green' ? ' is-active' : '') + '" data-ct-theme="green"><span class="ct-swatch-dot" style="background:#165448;"></span>Green</button>' +
+          '<button type="button" class="ct-theme-pill' + (activeTheme === 'dark' ? ' is-active' : '') + '" data-ct-theme="dark"><span class="ct-swatch-dot" style="background:#050505;"></span>Dark</button>' +
+          '<button type="button" class="ct-theme-pill' + (activeTheme === 'light' ? ' is-active' : '') + '" data-ct-theme="light"><span class="ct-swatch-dot" style="background:#F3F6F4;"></span>Light</button>' +
+        '</div>' +
+      '</div>';
+
+    var mobCatsHtml = '<div class="ct-mob-cats">';
+    for (var mc = 0; mc < CATEGORIES.length; mc++) {
+      var mcat = CATEGORIES[mc];
+      var hasCurr = false;
+      var mToolsHtml = '';
+      for (var mt = 0; mt < mcat.tools.length; mt++) {
+        var mtool = mcat.tools[mt];
+        if (mtool.href === currentPage) hasCurr = true;
+        mToolsHtml +=
+          '<a href="' + mtool.href + '" class="ct-mob-tool-link' + (mtool.href === currentPage ? ' is-active' : '') + '">' +
+            '<span>' + escapeHtml(mtool.name) + '</span>' +
+            '<span class="ct-mega-item-num">' + escapeHtml(mtool.num) + '</span>' +
+          '</a>';
+      }
+      mobCatsHtml +=
+        '<div class="ct-mob-cat' + (hasCurr || mc === 0 ? ' is-open' : '') + '">' +
+          '<button type="button" class="ct-mob-cat-btn"><span>' + escapeHtml(mcat.num + ' · ' + mcat.title) + '</span><span>' + mcat.tools.length + ' ▾</span></button>' +
+          '<div class="ct-mob-cat-list">' + mToolsHtml + '</div>' +
+        '</div>';
+    }
+    mobCatsHtml += '</div>';
+
+    mobileMenu.innerHTML = mobCoreHtml + mobThemeHtml + mobCatsHtml;
+    document.body.appendChild(mobileMenu);
+
+    // ---------------------------------------------------------
+    // 5. Global Command Palette, iOS Modal & Offline Banner
+    // ---------------------------------------------------------
     cmdBackdrop = createEl('div', 'ct-cmd-backdrop');
     cmdBackdrop.id = 'ct-cmd-backdrop';
     cmdBackdrop.setAttribute('role', 'dialog');
@@ -392,7 +657,6 @@
     cmdMetaCount = document.getElementById('ct-cmd-count');
     var cmdEscBtn = document.getElementById('ct-cmd-esc');
 
-    // Inject iOS Install Guide Modal
     var iosModal = createEl('div', 'ct-ios-modal');
     iosModal.id = 'ct-ios-modal';
     iosModal.setAttribute('role', 'dialog');
@@ -410,7 +674,6 @@
       '</div>';
     document.body.appendChild(iosModal);
 
-    // Inject Offline Mode Banner
     var offlineBanner = createEl('div', 'ct-offline-banner');
     offlineBanner.id = 'ct-offline-banner';
     offlineBanner.innerHTML = '<span class="ct-offline-dot" aria-hidden="true"></span><span>OFFLINE MODE · RUNNING FROM CACHE</span>';
@@ -422,6 +685,127 @@
     window.addEventListener('online', syncOnlineStatus);
     window.addEventListener('offline', syncOnlineStatus);
     syncOnlineStatus();
+
+    // Sync header-bottom offset for Mega-Menu & Mobile Menu
+    function syncHeaderOffset() {
+      if (!header) return;
+      var rect = header.getBoundingClientRect();
+      var topPx = Math.max(0, Math.round(rect.bottom)) + 'px';
+      mega.style.top = topPx;
+      mega.style.maxHeight = 'calc(100vh - ' + topPx + ')';
+      mobileMenu.style.top = topPx;
+    }
+
+    var toolsBtn = document.getElementById('ct-tools-btn');
+    var subbarAllBtn = document.getElementById('ct-subbar-all-btn');
+    var megaFilterInput = document.getElementById('ct-mega-filter');
+    var mobMenuBtn = document.getElementById('ct-mob-menu-btn');
+    var mobMenuLabel = document.getElementById('ct-mob-menu-label');
+
+    function closeMegaMenu() {
+      mega.classList.remove('is-open');
+      megaBackdrop.classList.remove('is-open');
+      if (toolsBtn) toolsBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    function openMegaMenu() {
+      closeMobileMenu();
+      syncHeaderOffset();
+      mega.classList.add('is-open');
+      megaBackdrop.classList.add('is-open');
+      if (toolsBtn) toolsBtn.setAttribute('aria-expanded', 'true');
+      if (megaFilterInput) {
+        setTimeout(function () { megaFilterInput.focus(); }, 20);
+      }
+    }
+
+    function toggleMegaMenu() {
+      if (mega.classList.contains('is-open')) closeMegaMenu();
+      else openMegaMenu();
+    }
+
+    function closeMobileMenu() {
+      mobileMenu.classList.remove('is-open');
+      if (mobMenuBtn) mobMenuBtn.setAttribute('aria-expanded', 'false');
+      if (mobMenuLabel) mobMenuLabel.textContent = 'MENU';
+    }
+
+    function toggleMobileMenu() {
+      closeMegaMenu();
+      syncHeaderOffset();
+      var open = mobileMenu.classList.toggle('is-open');
+      if (mobMenuBtn) mobMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (mobMenuLabel) mobMenuLabel.textContent = open ? 'CLOSE' : 'MENU';
+    }
+
+    if (toolsBtn) toolsBtn.addEventListener('click', toggleMegaMenu);
+    if (subbarAllBtn) subbarAllBtn.addEventListener('click', openMegaMenu);
+    megaBackdrop.addEventListener('click', closeMegaMenu);
+    if (mobMenuBtn) mobMenuBtn.addEventListener('click', toggleMobileMenu);
+
+    var navSearchBtn = document.getElementById('ct-nav-search');
+    var mobSearchBtn = document.getElementById('ct-mob-search-btn');
+    if (navSearchBtn) navSearchBtn.addEventListener('click', function () { closeMegaMenu(); openCommandPalette(''); });
+    if (mobSearchBtn) mobSearchBtn.addEventListener('click', function () { closeMobileMenu(); openCommandPalette(''); });
+
+    // Mega-Menu live filter
+    if (megaFilterInput) {
+      megaFilterInput.addEventListener('input', function () {
+        var q = megaFilterInput.value.trim().toLowerCase();
+        var catBoxes = megaGrid.querySelectorAll('.ct-mega-cat');
+        var totalHits = 0;
+        for (var i = 0; i < catBoxes.length; i++) {
+          var items = catBoxes[i].querySelectorAll('.ct-mega-item');
+          var catHits = 0;
+          for (var j = 0; j < items.length; j++) {
+            var hay = items[j].getAttribute('data-mega-term') || '';
+            var match = !q || hay.indexOf(q) !== -1;
+            items[j].style.display = match ? 'flex' : 'none';
+            if (match) catHits++;
+          }
+          catBoxes[i].style.display = catHits > 0 ? 'flex' : 'none';
+          totalHits += catHits;
+        }
+        megaEmpty.style.display = totalHits === 0 ? 'block' : 'none';
+      });
+    }
+
+    // Mobile category accordions
+    var mobCatBtns = mobileMenu.querySelectorAll('.ct-mob-cat-btn');
+    for (var mb = 0; mb < mobCatBtns.length; mb++) {
+      mobCatBtns[mb].addEventListener('click', function () {
+        if (this.parentNode) this.parentNode.classList.toggle('is-open');
+      });
+    }
+
+    // Quick theme pills inside Mega-Menu and Mobile Menu
+    var allThemePills = document.querySelectorAll('.ct-theme-pill');
+    for (var tp = 0; tp < allThemePills.length; tp++) {
+      allThemePills[tp].addEventListener('click', function () {
+        var next = applyTheme(this.getAttribute('data-ct-theme'));
+        syncThemePills(next);
+      });
+    }
+
+    // PWA Install button in top bar
+    var navPwaBtn = document.getElementById('ct-nav-pwa');
+    var navPwaLabel = document.getElementById('ct-nav-pwa-label');
+    function syncHeaderPWA() {
+      if (!navPwaBtn) return;
+      if (isInstalledApp) {
+        navPwaBtn.classList.remove('is-visible');
+      } else if (deferredInstallPrompt) {
+        navPwaBtn.classList.add('is-visible');
+        if (navPwaLabel) navPwaLabel.textContent = 'INSTALL';
+      } else if (isIOSDevice) {
+        navPwaBtn.classList.add('is-visible');
+        if (navPwaLabel) navPwaLabel.textContent = 'INSTALL';
+      } else {
+        navPwaBtn.classList.remove('is-visible');
+      }
+    }
+    if (navPwaBtn) navPwaBtn.addEventListener('click', triggerInstall);
+    window.addEventListener('codathode:pwastatechange', syncHeaderPWA);
 
     var iosCloseBtn = document.getElementById('ct-ios-close');
     if (iosCloseBtn) iosCloseBtn.addEventListener('click', closeIOSGuide);
@@ -482,6 +866,8 @@
       document.addEventListener('keydown', function (e) {
         if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
           e.preventDefault();
+          closeMegaMenu();
+          closeMobileMenu();
           if (cmdBackdrop && cmdBackdrop.classList.contains('is-open')) {
             closeCommandPalette();
           } else {
@@ -491,23 +877,37 @@
           var iosEl = document.getElementById('ct-ios-modal');
           if (cmdBackdrop && cmdBackdrop.classList.contains('is-open')) {
             closeCommandPalette();
+          } else if (mega.classList.contains('is-open')) {
+            closeMegaMenu();
+          } else if (mobileMenu.classList.contains('is-open')) {
+            closeMobileMenu();
           } else if (iosEl && iosEl.classList.contains('is-open')) {
             closeIOSGuide();
           }
         }
       });
 
+      window.addEventListener('resize', syncHeaderOffset);
       window.addEventListener('storage', function (e) {
-        if (e.key === THEME_KEY) applyTheme(getSavedTheme());
+        if (e.key === THEME_KEY) {
+          var nextT = getSavedTheme();
+          applyTheme(nextT);
+          syncThemePills(nextT);
+        }
       });
     }
 
     notifyPWAState();
+    syncHeaderPWA();
   }
 
   window.CodathodeShell = {
     getTheme: getSavedTheme,
-    setTheme: applyTheme,
+    setTheme: function (t) {
+      var next = applyTheme(t);
+      syncThemePills(next);
+      return next;
+    },
     openCommandPalette: openCommandPalette,
     closeCommandPalette: closeCommandPalette,
     categories: CATEGORIES,
