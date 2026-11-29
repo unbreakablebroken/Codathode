@@ -1446,3 +1446,58 @@ html.ct-focus-mode main {
   background-color: var(--ct-warning);
   flex-shrink: 0;
 }
+
+/* ============================================================
+   FOOTER VISITOR COUNT & VESTACO CREDIT
+   ============================================================ */
+footer {
+  flex-wrap: wrap;
+}
+
+.ct-footer-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.ct-footer-visitors {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  background-color: var(--ct-card);
+  border: 1px solid var(--ct-border-medium);
+  color: var(--ct-text);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.ct-footer-visitors::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--ct-accent-bright);
+  flex-shrink: 0;
+}
+
+.ct-footer-vestaco {
+  color: var(--ct-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ct-footer-vestaco strong {
+  color: var(--ct-text);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+

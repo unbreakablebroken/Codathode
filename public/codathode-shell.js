@@ -8,6 +8,7 @@
   var RECENT_KEY = 'codathode_recent';
   var CHAIN_KEY = 'codathode_chain_payload';
   var DRAFT_PREFIX = 'codathode_draft:';
+  var VISITOR_COUNT_KEY = 'codathode_visitor_count';
   var OFFLINE_CACHE_NAME = 'codathode-offline-pages-v1';
 
   var VALID_THEMES = ['green', 'dark', 'light', 'amber', 'contrast'];
@@ -828,7 +829,7 @@
       var keys = [];
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
-        if (k && k.indexOf('codathode') === 0) keys.push(k);
+        if (k && k.indexOf('codathode') === 0 && k !== VISITOR_COUNT_KEY) keys.push(k);
       }
       keys.forEach(function (k) { localStorage.removeItem(k); });
       sessionStorage.clear();
@@ -898,12 +899,26 @@
       'ct-topnav', 'ct-megamenu-backdrop', 'ct-megamenu',
       'ct-mobile-menu', 'ct-tool-subbar',
       'ct-cmd-backdrop', 'ct-kbd-modal', 'ct-ios-modal',
-      'ct-offline-banner', 'ct-toast'
+      'ct-offline-banner', 'ct-toast', 'ct-footer-meta'
     ];
     for (var i = 0; i < ids.length; i++) {
       var el = document.getElementById(ids[i]);
       if (el && el.parentNode) el.parentNode.removeChild(el);
     }
+  }
+
+  function getStaticVisitorCount() {
+    var count = '1';
+    try {
+      var existing = localStorage.getItem(VISITOR_COUNT_KEY);
+      if (existing && /^\d+$/.test(existing)) {
+        count = existing;
+      } else {
+        localStorage.setItem(VISITOR_COUNT_KEY, '1');
+        count = '1';
+      }
+    } catch (e) {}
+    return count;
   }
 
   function syncThemePills(theme) {
@@ -1256,6 +1271,19 @@
     offlineBanner.id = 'ct-offline-banner';
     offlineBanner.innerHTML = '<span class="ct-offline-dot" aria-hidden="true"></span><span>OFFLINE MODE · RUNNING FROM CACHE</span>';
     document.body.appendChild(offlineBanner);
+
+    // ---------------------------------------------------------
+    // 6. Static Non-Refreshing Visitor Count & Made By VESTACO Footer
+    // ---------------------------------------------------------
+    var footerEl = document.querySelector('footer');
+    if (footerEl) {
+      var footerMeta = createEl('div', 'ct-footer-meta');
+      footerMeta.id = 'ct-footer-meta';
+      footerMeta.innerHTML =
+        '<span class="ct-footer-visitors" id="ct-footer-visitors">VISITORS: ' + escapeHtml(getStaticVisitorCount()) + '</span>' +
+        '<span class="ct-footer-vestaco">MADE BY <strong>VESTACO</strong></span>';
+      footerEl.appendChild(footerMeta);
+    }
 
     function syncOnlineStatus() {
       offlineBanner.classList.toggle('is-visible', navigator.onLine === false);
