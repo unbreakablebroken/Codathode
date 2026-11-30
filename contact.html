@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — CODATHODE.</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="theme-color" content="#041E1D" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Codathode" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <meta name="description" content="Contact Codathode and Vestaco at vestacoenterprise@gmail.com for bug reports, utility requests, or feedback." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    (function(){try{var t=localStorage.getItem('codathode_theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light'||t==='green'||t==='amber'||t==='contrast')?t:'green');if(localStorage.getItem('codathode_density')==='compact')document.documentElement.setAttribute('data-density','compact');document.documentElement.setAttribute('data-sidebar',localStorage.getItem('codathode_sidebar')==='collapsed'?'collapsed':'open');}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="codathode-shell.css" />
+  <script src="codathode-shell.js" defer></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--ct-bg, #041E1D);
+      color: var(--ct-text, #D8F2DE);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.6;
+    }
+
+    header {
+      width: 100%;
+      border-bottom: 1px solid var(--ct-border, rgba(216, 242, 222, 0.13));
+      padding: 24px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--ct-bg, #041E1D);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      font-size: 1.125rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--ct-text, #D8F2DE);
+      display: inline-flex;
+      align-items: center;
+      transition: opacity 0.15s ease;
+    }
+
+    .brand:hover { opacity: 0.9; }
+    .brand .faded { color: var(--ct-muted, #86A99A); font-weight: 700; }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .header-nav a {
+      color: var(--ct-muted, #86A99A);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .header-nav a:hover, .header-nav a.active {
+      color: var(--ct-text, #D8F2DE);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 64px 48px 96px 48px;
+    }
+
+    .hero-kicker {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--ct-muted, #86A99A);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-kicker a { color: var(--ct-muted, #86A99A); text-decoration: none; }
+    .hero-kicker a:hover { color: var(--ct-text, #D8F2DE); }
+    .hero-kicker span.sep { opacity: 0.4; }
+
+    .hero-heading {
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 0.92;
+      letter-spacing: -0.05em;
+      color: var(--ct-text, #D8F2DE);
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.0625rem, 2vw, 1.3125rem);
+      color: var(--ct-muted, #86A99A);
+      max-width: 780px;
+      line-height: 1.6;
+      margin-bottom: 52px;
+    }
+
+    .hero-lead strong {
+      color: var(--ct-text, #D8F2DE);
+      font-weight: 600;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .contact-card {
+      background-color: var(--ct-card, #0C2D24);
+      border: 1px solid var(--ct-border, rgba(216, 242, 222, 0.13));
+      border-radius: 6px;
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .card-kicker {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--ct-muted, #86A99A);
+      text-transform: uppercase;
+    }
+
+    .card-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ct-text, #D8F2DE);
+      line-height: 1.2;
+      margin-top: 4px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ct-muted, #86A99A);
+    }
+
+    .field-input,
+    .field-select,
+    .field-textarea {
+      width: 100%;
+      background-color: var(--ct-bg, #041E1D);
+      border: 1px solid var(--ct-border-medium, rgba(216, 242, 222, 0.18));
+      border-radius: 4px;
+      padding: 12px 14px;
+      color: var(--ct-text, #D8F2DE);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field-input:focus,
+    .field-select:focus,
+    .field-textarea:focus {
+      border-color: var(--ct-text, #D8F2DE);
+    }
+
+    .field-textarea {
+      min-height: 160px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      background-color: var(--ct-accent, #165448);
+      color: var(--ct-on-accent, var(--ct-text, #D8F2DE));
+      border: 1px solid var(--ct-border-strong, rgba(216, 242, 222, 0.34));
+      border-radius: 4px;
+      padding: 13px 22px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--ct-accent-hover, #1C6859);
+      border-color: var(--ct-border-hover, rgba(216, 242, 222, 0.42));
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      background-color: var(--ct-bg, #041E1D);
+      color: var(--ct-text, #D8F2DE);
+      border: 1px solid var(--ct-border-medium, rgba(216, 242, 222, 0.18));
+      border-radius: 4px;
+      padding: 13px 18px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--ct-card-hover, rgba(216, 242, 222, 0.08));
+      border-color: var(--ct-border-hover, rgba(216, 242, 222, 0.42));
+    }
+
+    .status-box {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 4px;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      border: 1px solid var(--ct-border-medium, rgba(216, 242, 222, 0.22));
+      background-color: var(--ct-bg, #041E1D);
+    }
+
+    .status-box.is-visible {
+      display: block;
+    }
+
+    .status-box.is-success {
+      border-color: var(--ct-success, #4ade80);
+      color: var(--ct-text, #D8F2DE);
+    }
+
+    .status-box.is-error {
+      border-color: var(--ct-warning, #facc15);
+      color: var(--ct-text, #D8F2DE);
+    }
+
+    .email-pill-box {
+      background-color: var(--ct-bg, #041E1D);
+      border: 1px solid var(--ct-border-medium, rgba(216, 242, 222, 0.18));
+      border-radius: 4px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .email-address {
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ct-text, #D8F2DE);
+      word-break: break-all;
+    }
+
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .info-item {
+      border-top: 1px solid var(--ct-border-subtle, rgba(216, 242, 222, 0.1));
+      padding-top: 14px;
+    }
+
+    .info-item h3 {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ct-text, #D8F2DE);
+      margin-bottom: 5px;
+    }
+
+    .info-item p {
+      font-size: 0.875rem;
+      color: var(--ct-muted, #86A99A);
+      line-height: 1.6;
+    }
+
+    .info-item strong {
+      color: var(--ct-text, #D8F2DE);
+    }
+
+    footer {
+      border-top: 1px solid var(--ct-border, rgba(216, 242, 222, 0.13));
+      padding: 32px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--ct-muted, #86A99A);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background-color: var(--ct-bg, #041E1D);
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-brand {
+      color: var(--ct-text, #D8F2DE);
+      font-weight: 800;
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .footer-brand .faded { color: var(--ct-muted, #86A99A); }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--ct-muted, #86A99A);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--ct-text, #D8F2DE);
+    }
+
+    .footer-copy {
+      color: var(--ct-muted, #86A99A);
+      font-weight: 500;
+    }
+
+    @media (max-width: 900px) {
+      .contact-grid { grid-template-columns: 1fr; }
+      header { padding: 20px 24px; }
+      main { padding: 48px 24px 64px 24px; }
+      .contact-card { padding: 24px; }
+      footer { padding: 24px; flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .hero-heading { letter-spacing: -0.035em; line-height: 0.98; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="brand">
+      CODA<span class="faded">THODE.</span>
+    </a>
+    <nav class="header-nav">
+      <a href="index.html">UTILITIES</a>
+      <a href="about.html">ABOUT</a>
+      <a href="privacy.html">PRIVACY</a>
+      <a href="contact.html" class="active">CONTACT</a>
+      <a href="settings.html">SETTINGS</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero-kicker">
+      <a href="index.html">CODATHODE</a>
+      <span class="sep">/</span>
+      <span>CONTACT</span>
+    </div>
+
+    <h1 class="hero-heading">
+      GET IN<br />
+      TOUCH.
+    </h1>
+
+    <p class="hero-lead">
+      Questions, bug reports, new utility ideas, or Vestaco feedback? Send a message directly to <strong>vestacoenterprise@gmail.com</strong> without creating an account.
+    </p>
+
+    <div class="contact-grid">
+      <section class="contact-card" aria-label="Contact form">
+        <div>
+          <div class="card-kicker">DIRECT DISPATCH</div>
+          <h2 class="card-title">Send a Message to Vestaco</h2>
+        </div>
+
+        <form id="ct-contact-form" novalidate>
+          <div class="form-grid">
+            <div class="field-group">
+              <label class="field-label" for="contact-name">Your Name</label>
+              <input class="field-input" id="contact-name" name="name" type="text" placeholder="Alex Mercer" required />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="contact-email">Reply Email</label>
+              <input class="field-input" id="contact-email" name="email" type="email" placeholder="you@example.com" required />
+            </div>
+
+            <div class="field-group full">
+              <label class="field-label" for="contact-topic">Topic</label>
+              <select class="field-select" id="contact-topic" name="topic">
+                <option value="General Inquiry">General Inquiry</option>
+                <option value="Tool Bug Report">Tool Bug Report</option>
+                <option value="New Utility Request">New Utility Request</option>
+                <option value="Privacy & Offline Architecture">Privacy &amp; Offline Architecture</option>
+                <option value="Vestaco Business Inquiry">Vestaco Business Inquiry</option>
+              </select>
+            </div>
+
+            <div class="field-group full">
+              <label class="field-label" for="contact-message">Message</label>
+              <textarea class="field-textarea" id="contact-message" name="message" placeholder="Write your message, tool name, or feature suggestion..." required></textarea>
+            </div>
+
+            <input type="text" id="contact-honey" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0;" aria-hidden="true" />
+          </div>
+
+          <div class="form-actions" style="margin-top:18px;">
+            <button type="submit" id="contact-submit-btn" class="btn-primary">SEND MESSAGE →</button>
+            <button type="button" id="contact-mailto-btn" class="btn-secondary">OPEN EMAIL APP</button>
+            <button type="button" id="contact-copy-btn" class="btn-secondary">COPY DRAFT</button>
+          </div>
+        </form>
+
+        <div id="contact-status" class="status-box" role="status" aria-live="polite"></div>
+      </section>
+
+      <aside class="contact-card" aria-label="Direct contact details">
+        <div>
+          <div class="card-kicker">INBOX &amp; ARCHITECTURE</div>
+          <h2 class="card-title">Zero-Cost Delivery</h2>
+        </div>
+
+        <div class="email-pill-box">
+          <span class="email-address" id="vestaco-email-text">vestacoenterprise@gmail.com</span>
+          <button type="button" id="copy-email-only" class="btn-secondary" style="padding:8px 12px;font-size:0.68rem;">COPY ADDRESS</button>
+        </div>
+
+        <div class="info-list">
+          <div class="info-item">
+            <h3>1. Free Form Relay (No Backend Server)</h3>
+            <p>
+              Clicking <strong>Send Message</strong> dispatches your submission straight to <strong>vestacoenterprise@gmail.com</strong> through FormSubmit&rsquo;s free client-side relay at $0 cost. On the very first submission from a new domain, check your inbox once to click the activation confirmation link.
+            </p>
+          </div>
+
+          <div class="info-item">
+            <h3>2. Instant Email App Fallback</h3>
+            <p>
+              If you are offline or prefer sending from your own inbox directly, <strong>Open Email App</strong> pre-fills your default mail client to <strong>vestacoenterprise@gmail.com</strong> with zero third-party requests.
+            </p>
+          </div>
+
+          <div class="info-item">
+            <h3>3. Zero Local Retention</h3>
+            <p>
+              Nothing entered on this page is stored in analytics databases. Text only leaves your browser when you explicitly choose to send it.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <a href="index.html" class="footer-brand">
+      CODA<span class="faded">THODE.</span>
+    </a>
+    <div class="footer-links">
+      <a href="index.html">UTILITIES</a>
+      <a href="about.html">ABOUT</a>
+      <a href="privacy.html">PRIVACY POLICY</a>
+      <a href="contact.html">CONTACT</a>
+      <a href="settings.html">SETTINGS</a>
+    </div>
+    <span class="footer-copy">ALL UTILITIES RUN LOCALLY IN YOUR BROWSER &copy; 2026</span>
+  </footer>
+
+  <script>
+    (function () {
+      var TARGET_EMAIL = 'vestacoenterprise@gmail.com';
+      var form = document.getElementById('ct-contact-form');
+      var nameInput = document.getElementById('contact-name');
+      var emailInput = document.getElementById('contact-email');
+      var topicSelect = document.getElementById('contact-topic');
+      var msgInput = document.getElementById('contact-message');
+      var honeyInput = document.getElementById('contact-honey');
+      var submitBtn = document.getElementById('contact-submit-btn');
+      var mailtoBtn = document.getElementById('contact-mailto-btn');
+      var copyBtn = document.getElementById('contact-copy-btn');
+      var copyAddrBtn = document.getElementById('copy-email-only');
+      var statusBox = document.getElementById('contact-status');
+
+      function showStatus(kind, html) {
+        statusBox.className = 'status-box is-visible ' + (kind === 'success' ? 'is-success' : 'is-error');
+        statusBox.innerHTML = html;
+      }
+
+      function getFields() {
+        return {
+          name: (nameInput.value || '').trim(),
+          email: (emailInput.value || '').trim(),
+          topic: (topicSelect.value || 'General Inquiry').trim(),
+          message: (msgInput.value || '').trim()
+        };
+      }
+
+      function buildMailtoHref(fields) {
+        var subject = '[Codathode] ' + fields.topic + (fields.name ? ' — ' + fields.name : '');
+        var bodyLines = [
+          fields.message || '(Write your message here)',
+          '',
+          '---',
+          'Name: ' + (fields.name || 'N/A'),
+          'Reply-To: ' + (fields.email || 'N/A'),
+          'Topic: ' + fields.topic
+        ];
+        return 'mailto:' + TARGET_EMAIL +
+          '?subject=' + encodeURIComponent(subject) +
+          '&body=' + encodeURIComponent(bodyLines.join('\n'));
+      }
+
+      function copyText(text, toastMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            if (window.CodathodeShell && window.CodathodeShell.toast) {
+              window.CodathodeShell.toast(toastMsg);
+            }
+          }).catch(function () {});
+        }
+      }
+
+      if (copyAddrBtn) {
+        copyAddrBtn.addEventListener('click', function () {
+          copyText(TARGET_EMAIL, 'Copied ' + TARGET_EMAIL);
+          showStatus('success', 'Copied <strong>' + TARGET_EMAIL + '</strong> to clipboard.');
+        });
+      }
+
+      if (mailtoBtn) {
+        mailtoBtn.addEventListener('click', function () {
+          var fields = getFields();
+          window.location.href = buildMailtoHref(fields);
+        });
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var fields = getFields();
+          var text =
+            'To: ' + TARGET_EMAIL + '\n' +
+            'Subject: [Codathode] ' + fields.topic + '\n' +
+            'From: ' + (fields.name || 'Visitor') + (fields.email ? ' <' + fields.email + '>' : '') + '\n\n' +
+            (fields.message || '');
+          copyText(text, 'Draft copied to clipboard');
+          showStatus('success', 'Full message draft copied for <strong>' + TARGET_EMAIL + '</strong>.');
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (honeyInput && honeyInput.value) return;
+
+          var fields = getFields();
+          if (!fields.name || !fields.email || !fields.message) {
+            showStatus('error', 'Please enter your name, reply email, and message before sending.');
+            return;
+          }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) {
+            showStatus('error', 'Please enter a valid reply email address.');
+            return;
+          }
+
+          if (navigator.onLine === false) {
+            showStatus('error', 'You appear to be offline. Use <strong>Open Email App</strong> or <strong>Copy Draft</strong> to send later.');
+            return;
+          }
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'SENDING...';
+
+          fetch('https://formsubmit.co/ajax/' + TARGET_EMAIL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              name: fields.name,
+              email: fields.email,
+              topic: fields.topic,
+              message: fields.message,
+              _subject: '[Codathode] ' + fields.topic + ' from ' + fields.name,
+              _replyto: fields.email,
+              _template: 'table'
+            })
+          })
+            .then(function (res) {
+              return res.json().catch(function () { return {}; }).then(function (data) {
+                return { ok: res.ok, data: data };
+              });
+            })
+            .then(function (result) {
+              if (result.ok && (result.data.success === 'true' || result.data.success === true)) {
+                form.reset();
+                showStatus(
+                  'success',
+                  'Message sent to Codathode (by VestaCO)'
+                );
+                if (window.CodathodeShell && window.CodathodeShell.toast) {
+                  window.CodathodeShell.toast('Message dispatched');
+                }
+              } else {
+                var reason = (result.data && result.data.message) ? result.data.message : 'Relay declined the request.';
+                showStatus(
+                  'error',
+                  'Could not send automatically (' + reason + '). Click <strong>Open Email App</strong> above to email <strong>' + TARGET_EMAIL + '</strong> directly.'
+                );
+              }
+            })
+            .catch(function () {
+              showStatus(
+                'error',
+                'Network request blocked or unavailable. Click <strong>Open Email App</strong> above to send directly to <strong>' + TARGET_EMAIL + '</strong>.'
+              );
+            })
+            .finally(function () {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'SEND MESSAGE →';
+            });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

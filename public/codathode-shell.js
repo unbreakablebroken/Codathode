@@ -8,6 +8,7 @@
   var RECENT_KEY = 'codathode_recent';
   var CHAIN_KEY = 'codathode_chain_payload';
   var DRAFT_PREFIX = 'codathode_draft:';
+  var SIDEBAR_KEY = 'codathode_sidebar';
   var VISITOR_COUNT_KEY = 'codathode_visitor_count';
   var OFFLINE_CACHE_NAME = 'codathode-offline-pages-v1';
 
@@ -163,6 +164,7 @@
   }
   ALL_SEARCH_ITEMS.push(
     { num: 'CFG', name: 'Settings & Themes', href: 'settings.html', category: 'Workspace', keywords: 'green dark black light amber contrast theme backup offline pwa', searchBlob: 'cfg settings themes green dark black light amber contrast backup offline pwa' },
+    { num: 'MSG', name: 'Contact Vestaco', href: 'contact.html', category: 'Workspace', keywords: 'contact email message support feedback vestaco gmail', searchBlob: 'msg contact vestaco email message support feedback vestacoenterprise@gmail.com' },
     { num: 'DOC', name: 'About Codathode', href: 'about.html', category: 'Workspace', keywords: 'info offline architecture zero telemetry', searchBlob: 'doc about codathode info offline architecture zero telemetry' },
     { num: 'SEC', name: 'Privacy Policy', href: 'privacy.html', category: 'Workspace', keywords: 'privacy local storage cookies tracking security', searchBlob: 'sec privacy policy local storage cookies tracking security' }
   );
@@ -304,6 +306,66 @@
     else document.documentElement.removeAttribute('data-density');
     try { localStorage.setItem(DENSITY_KEY, next); } catch (e) {}
     return next;
+  }
+
+  function getSidebarState() {
+    try {
+      return localStorage.getItem(SIDEBAR_KEY) === 'collapsed' ? 'collapsed' : 'open';
+    } catch (e) { return 'open'; }
+  }
+
+  function isMobileSidebarViewport() {
+    return window.innerWidth < 1024;
+  }
+
+  function syncSidebarRailClass() {
+    var sb = document.getElementById('ct-sidebar');
+    if (!sb) return;
+    var isRail = isMobileSidebarViewport()
+      ? !document.documentElement.classList.contains('ct-sidebar-mobile-open')
+      : (getSidebarState() === 'collapsed');
+    sb.classList.toggle('is-rail', isRail);
+    var closeBtn = document.getElementById('ct-sidebar-close');
+    if (closeBtn) {
+      var lbl = isRail ? 'Expand sidebar (Alt+B)' : 'Collapse sidebar (Alt+B)';
+      closeBtn.title = lbl;
+      closeBtn.setAttribute('aria-label', lbl);
+      closeBtn.setAttribute('aria-expanded', isRail ? 'false' : 'true');
+    }
+  }
+
+  function applySidebarState(state) {
+    var next = state === 'collapsed' ? 'collapsed' : 'open';
+    document.documentElement.setAttribute('data-sidebar', next);
+    try { localStorage.setItem(SIDEBAR_KEY, next); } catch (e) {}
+    syncSidebarRailClass();
+    return next;
+  }
+
+  function openMobileSidebar() {
+    document.documentElement.classList.add('ct-sidebar-mobile-open');
+    syncSidebarRailClass();
+  }
+
+  function closeMobileSidebar() {
+    document.documentElement.classList.remove('ct-sidebar-mobile-open');
+    syncSidebarRailClass();
+  }
+
+  function toggleSidebar(forceState) {
+    if (isMobileSidebarViewport()) {
+      var nextMob = typeof forceState === 'boolean'
+        ? forceState
+        : !document.documentElement.classList.contains('ct-sidebar-mobile-open');
+      if (nextMob) openMobileSidebar();
+      else closeMobileSidebar();
+      return nextMob ? 'open' : 'collapsed';
+    }
+    var curr = getSidebarState();
+    var next = typeof forceState === 'string'
+      ? (forceState === 'collapsed' ? 'collapsed' : 'open')
+      : (curr === 'open' ? 'collapsed' : 'open');
+    return applySidebarState(next);
   }
 
   function getSkipSplash() {
@@ -709,6 +771,67 @@
       cardBtns[i].title = pinned ? 'Unpin tool' : 'Pin tool';
     }
     renderPinnedHomeStrip();
+    renderSidebarPinned();
+  }
+
+  var TOOL_ICON_MAP = {
+    text: '<svg class="ct-sb-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>',
+    calc: '<svg class="ct-sb-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="11" x2="10" y2="11"></line><line x1="14" y1="11" x2="16" y2="11"></line><line x1="8" y1="15" x2="10" y2="15"></line><line x1="14" y1="15" x2="16" y2="15"></line></svg>',
+    dev: '<svg class="ct-sb-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>',
+    design: '<svg class="ct-sb-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>',
+    media: '<svg class="ct-sb-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>',
+    everyday: '<svg class="ct-sb-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
+    clock: '<svg class="ct-sb-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
+    audio: '<svg class="ct-sb-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>',
+    qr: '<svg class="ct-sb-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><line x1="14" y1="14" x2="14" y2="14.01"></line><line x1="18" y1="14" x2="21" y2="14"></line><line x1="14" y1="18" x2="21" y2="18"></line><line x1="18" y1="21" x2="21" y2="21"></line></svg>',
+    note: '<svg class="ct-sb-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>',
+    grid: '<svg class="ct-sb-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>',
+    shield: '<svg class="ct-sb-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>',
+    dice: '<svg class="ct-sb-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1"></circle><circle cx="15.5" cy="15.5" r="1"></circle><circle cx="12" cy="12" r="1"></circle></svg>',
+    git: '<svg class="ct-sb-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M13 6h3a2 2 0 0 1 2 2v7"></path><line x1="6" y1="9" x2="6" y2="21"></line></svg>'
+  };
+
+  function getToolIconSvg(href, catId) {
+    if (/qr-generator/.test(href)) return TOOL_ICON_MAP.qr;
+    if (/pomodoro|stopwatch|timezone|timestamp|cron/.test(href)) return TOOL_ICON_MAP.clock;
+    if (/speech|synth/.test(href)) return TOOL_ICON_MAP.audio;
+    if (/scratchpad|notes-builder|script-formatter|markdown/.test(href)) return TOOL_ICON_MAP.note;
+    if (/flexbox|css-grid|aspect-ratio/.test(href)) return TOOL_ICON_MAP.grid;
+    if (/exif|password|hash|jwt|uuid/.test(href)) return TOOL_ICON_MAP.shield;
+    if (/random-number|name-picker/.test(href)) return TOOL_ICON_MAP.dice;
+    if (/git-commit/.test(href)) return TOOL_ICON_MAP.git;
+    if (catId && TOOL_ICON_MAP[catId]) return TOOL_ICON_MAP[catId];
+    var info = TOOL_MAP[href];
+    if (info) {
+      for (var k = 0; k < CATEGORIES.length; k++) {
+        if (CATEGORIES[k].num === info.categoryNum && TOOL_ICON_MAP[CATEGORIES[k].id]) {
+          return TOOL_ICON_MAP[CATEGORIES[k].id];
+        }
+      }
+    }
+    return TOOL_ICON_MAP.dev;
+  }
+
+  function renderSidebarPinned() {
+    var wrap = document.getElementById('ct-sb-pinned-wrap');
+    var list = document.getElementById('ct-sb-pinned-list');
+    if (!wrap || !list) return;
+    var pins = getPins();
+    if (!pins.length) {
+      wrap.style.display = 'none';
+      list.innerHTML = '';
+      return;
+    }
+    var currentPage = getCurrentPage();
+    wrap.style.display = 'flex';
+    list.innerHTML = pins.map(function (href) {
+      var t = TOOL_MAP[href];
+      if (!t) return '';
+      return '<a href="' + t.href + '" class="ct-sb-tool-link' + (t.href === currentPage ? ' is-active' : '') + '" title="Pinned: ' + escapeHtml(t.name) + '">' +
+        '<span class="ct-sb-tool-left">' + getToolIconSvg(t.href) + '<span class="ct-sb-tool-name">' + escapeHtml(t.name) + '</span></span>' +
+        '<span class="ct-sb-tool-num">' + escapeHtml(t.num) + '</span>' +
+      '</a>';
+    }).join('');
   }
 
   function renderPinnedHomeStrip() {
@@ -846,7 +969,7 @@
       return Promise.reject(new Error('Cache Storage API unavailable in this browser.'));
     }
     var urls = [
-      'index.html', 'about.html', 'privacy.html', 'settings.html',
+      'index.html', 'about.html', 'privacy.html', 'contact.html', 'settings.html',
       'codathode-shell.css', 'codathode-shell.js'
     ].concat(ORDERED_TOOLS.map(function (t) { return t.href; }));
 
@@ -883,6 +1006,7 @@
     { href: 'index.html', label: 'UTILITIES' },
     { href: 'about.html', label: 'ABOUT' },
     { href: 'privacy.html', label: 'PRIVACY' },
+    { href: 'contact.html', label: 'CONTACT' },
     { href: 'settings.html', label: 'SETTINGS' }
   ];
 
@@ -899,7 +1023,7 @@
       'ct-topnav', 'ct-megamenu-backdrop', 'ct-megamenu',
       'ct-mobile-menu', 'ct-tool-subbar',
       'ct-cmd-backdrop', 'ct-kbd-modal', 'ct-ios-modal',
-      'ct-offline-banner', 'ct-toast', 'ct-footer-meta'
+      'ct-offline-banner', 'ct-toast', 'ct-footer-meta', 'ct-footer-vestaco-banner'
     ];
     for (var i = 0; i < ids.length; i++) {
       var el = document.getElementById(ids[i]);
@@ -931,7 +1055,7 @@
   function initShell() {
     applyTheme(getSavedTheme());
     applyDensity(getDensity());
-    document.documentElement.removeAttribute('data-sidebar');
+    applySidebarState(getSidebarState());
     removeExistingShellElements();
 
     var currentPage = getCurrentPage();
@@ -976,6 +1100,7 @@
       var utilActive = currentPage === 'index.html' ? ' is-active' : '';
       var aboutActive = currentPage === 'about.html' ? ' is-active' : '';
       var privActive = currentPage === 'privacy.html' ? ' is-active' : '';
+      var contactActive = currentPage === 'contact.html' ? ' is-active' : '';
       var setActive = currentPage === 'settings.html' ? ' is-active' : '';
       var toolsActive = activeTool ? ' is-active' : '';
 
@@ -987,6 +1112,7 @@
         '</button>' +
         '<a href="about.html" class="ct-nav-link' + aboutActive + '">ABOUT</a>' +
         '<a href="privacy.html" class="ct-nav-link' + privActive + '">PRIVACY</a>' +
+        '<a href="contact.html" class="ct-nav-link' + contactActive + '">CONTACT</a>' +
         '<a href="settings.html" class="ct-nav-link' + setActive + '">SETTINGS</a>';
 
       topNav.appendChild(linksWrap);
@@ -1027,6 +1153,123 @@
       topNav.appendChild(mobActions);
 
       header.appendChild(topNav);
+    }
+
+    // ---------------------------------------------------------
+    // 1b. Collapsible Left Navigation Sidebar (with Icon Rail)
+    // ---------------------------------------------------------
+    var sbBackdrop = createEl('div', 'ct-sidebar-backdrop');
+    sbBackdrop.id = 'ct-sidebar-backdrop';
+
+    var sidebar = createEl('aside', 'ct-sidebar');
+    sidebar.id = 'ct-sidebar';
+    sidebar.setAttribute('aria-label', 'Sidebar navigation');
+
+    var SB_CORE_ICONS = {
+      'index.html': '<svg class="ct-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>',
+      'about.html': '<svg class="ct-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
+      'privacy.html': '<svg class="ct-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>',
+      'contact.html': '<svg class="ct-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>',
+      'settings.html': '<svg class="ct-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>'
+    };
+
+    var SB_CAT_ICONS = {
+      text: '<svg class="ct-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>',
+      calc: '<svg class="ct-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="11" x2="10" y2="11"></line><line x1="14" y1="11" x2="16" y2="11"></line><line x1="8" y1="15" x2="10" y2="15"></line><line x1="14" y1="15" x2="16" y2="15"></line></svg>',
+      dev: '<svg class="ct-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>',
+      design: '<svg class="ct-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>',
+      media: '<svg class="ct-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>',
+      everyday: '<svg class="ct-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>'
+    };
+
+    var sbCoreHtml = '';
+    for (var sci = 0; sci < CORE_NAV_LINKS.length; sci++) {
+      var scl = CORE_NAV_LINKS[sci];
+      sbCoreHtml +=
+        '<a href="' + scl.href + '" class="ct-sb-core-link' + (currentPage === scl.href ? ' is-active' : '') + '" title="' + scl.label + '">' +
+          '<span class="ct-sb-core-left">' + (SB_CORE_ICONS[scl.href] || '') + '<span class="ct-sb-label">' + scl.label + '</span></span>' +
+          '<span class="ct-sb-arrow">→</span>' +
+        '</a>';
+    }
+
+    var sbCatsHtml = '';
+    for (var scIdx = 0; scIdx < CATEGORIES.length; scIdx++) {
+      var scat = CATEGORIES[scIdx];
+      var sbHasCurr = false;
+      var sbToolsHtml = '';
+      for (var stj = 0; stj < scat.tools.length; stj++) {
+        var stool = scat.tools[stj];
+        if (stool.href === currentPage) sbHasCurr = true;
+        var stTerm = escapeHtml((stool.num + ' ' + stool.name + ' ' + scat.title + ' ' + (stool.keywords || '')).toLowerCase());
+        sbToolsHtml +=
+          '<a href="' + stool.href + '" class="ct-sb-tool-link' + (stool.href === currentPage ? ' is-active' : '') + '" data-sb-term="' + stTerm + '">' +
+            '<span class="ct-sb-tool-left">' + getToolIconSvg(stool.href, scat.id) + '<span class="ct-sb-tool-name">' + escapeHtml(stool.name) + '</span></span>' +
+            '<span class="ct-sb-tool-num">' + escapeHtml(stool.num) + '</span>' +
+          '</a>';
+      }
+      var defaultOpen = sbHasCurr || (!activeTool && scIdx === 0);
+      sbCatsHtml +=
+        '<div class="ct-sb-cat' + (defaultOpen ? ' is-open' : '') + (sbHasCurr ? ' has-active' : '') + '" data-sb-default="' + (defaultOpen ? '1' : '0') + '">' +
+          '<button type="button" class="ct-sb-cat-btn" aria-expanded="' + (defaultOpen ? 'true' : 'false') + '" title="' + escapeHtml(scat.num + ' · ' + scat.title + ' (' + scat.tools.length + ')') + '">' +
+            '<span class="ct-sb-cat-left">' + (SB_CAT_ICONS[scat.id] || '') + '<span class="ct-sb-cat-text">' + escapeHtml(scat.num + ' · ' + scat.title) + '</span></span>' +
+            '<span class="ct-sb-cat-meta"><span>' + scat.tools.length + '</span><span class="ct-sb-cat-chev">▾</span></span>' +
+          '</button>' +
+          '<div class="ct-sb-cat-list">' + sbToolsHtml + '</div>' +
+        '</div>';
+    }
+
+    sidebar.innerHTML =
+      '<div class="ct-sb-head">' +
+        '<a href="index.html" class="ct-sb-brand">CODA<span class="faded">THODE.</span></a>' +
+        '<button type="button" id="ct-sidebar-close" class="ct-sb-close" title="Collapse sidebar (Alt+B)" aria-label="Collapse sidebar">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"></polyline><polyline points="18 17 13 12 18 7"></polyline></svg>' +
+        '</button>' +
+      '</div>' +
+      '<div class="ct-sb-search-wrap">' +
+        '<div class="ct-sb-search-box" id="ct-sb-search-box" title="Filter tools">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>' +
+          '<input type="text" id="ct-sb-filter" class="ct-sb-search" placeholder="Filter sidebar tools..." autocomplete="off" spellcheck="false" />' +
+        '</div>' +
+      '</div>' +
+      '<div class="ct-sb-scroll">' +
+        '<div class="ct-sb-section">' +
+          '<div class="ct-sb-section-label">WORKSPACE</div>' +
+          sbCoreHtml +
+        '</div>' +
+        '<div class="ct-sb-section" id="ct-sb-pinned-wrap" style="display:none;">' +
+          '<div class="ct-sb-section-label">PINNED FAVORITES</div>' +
+          '<div id="ct-sb-pinned-list" class="ct-sb-section"></div>' +
+        '</div>' +
+        '<div class="ct-sb-section" id="ct-sb-cats-wrap">' +
+          '<div class="ct-sb-section-label">ALL ' + ORDERED_TOOLS.length + ' UTILITIES</div>' +
+          sbCatsHtml +
+          '<div class="ct-sb-empty" id="ct-sb-empty">No matching utilities.</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ct-sb-actions">' +
+        '<button type="button" id="ct-sb-theme-btn" class="ct-sb-action-btn" title="Switch Theme">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>' +
+          '<span class="ct-sb-action-label">THEME</span>' +
+        '</button>' +
+        '<button type="button" id="ct-sb-kbd-btn" class="ct-sb-action-btn" title="Keyboard Shortcuts (?)">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>' +
+          '<span class="ct-sb-action-label">KEYS</span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="ct-sb-foot">' +
+        '<span class="ct-sb-foot-full">' + ORDERED_TOOLS.length + ' TOOLS</span>' +
+        '<span class="ct-sb-foot-full">ALT+B TOGGLE</span>' +
+        '<span class="ct-sb-foot-mini">' + ORDERED_TOOLS.length + '</span>' +
+      '</div>';
+
+    document.body.insertBefore(sidebar, document.body.firstChild);
+    document.body.insertBefore(sbBackdrop, sidebar);
+    syncSidebarRailClass();
+    renderSidebarPinned();
+
+    var activeSbLink = sidebar.querySelector('.ct-sb-tool-link.is-active, .ct-sb-core-link.is-active');
+    if (activeSbLink && activeSbLink.scrollIntoView) {
+      setTimeout(function () { activeSbLink.scrollIntoView({ block: 'nearest' }); }, 40);
     }
 
     // ---------------------------------------------------------
@@ -1237,6 +1480,7 @@
         '</div>' +
         '<div class="ct-kbd-rows">' +
           '<div class="ct-kbd-row"><span>Open Quick Search Palette</span><span class="ct-kbd-keys">' + shortcutLabel + '</span></div>' +
+          '<div class="ct-kbd-row"><span>Toggle Navigation Sidebar</span><span class="ct-kbd-keys">ALT + B</span></div>' +
           '<div class="ct-kbd-row"><span>Previous / Next Tool</span><span class="ct-kbd-keys">ALT + ← / →</span></div>' +
           '<div class="ct-kbd-row"><span>Toggle Distraction-Free Focus</span><span class="ct-kbd-keys">ALT + F</span></div>' +
           '<div class="ct-kbd-row"><span>Show Keyboard Shortcuts</span><span class="ct-kbd-keys">?</span></div>' +
@@ -1273,16 +1517,24 @@
     document.body.appendChild(offlineBanner);
 
     // ---------------------------------------------------------
-    // 6. Static Non-Refreshing Visitor Count & Made By VESTACO Footer
+    // 6. Static Non-Refreshing Visitor Count & Giant Footer VESTACO Banner
     // ---------------------------------------------------------
     var footerEl = document.querySelector('footer');
     if (footerEl) {
       var footerMeta = createEl('div', 'ct-footer-meta');
       footerMeta.id = 'ct-footer-meta';
       footerMeta.innerHTML =
-        '<span class="ct-footer-visitors" id="ct-footer-visitors">VISITORS: ' + escapeHtml(getStaticVisitorCount()) + '</span>' +
-        '<span class="ct-footer-vestaco">MADE BY <strong>VESTACO</strong></span>';
+        '<span class="ct-footer-visitors" id="ct-footer-visitors">VISITORS: ' + escapeHtml(getStaticVisitorCount()) + '</span>';
       footerEl.appendChild(footerMeta);
+
+      var vestacoBanner = createEl('div', 'ct-footer-vestaco-banner');
+      vestacoBanner.id = 'ct-footer-vestaco-banner';
+      vestacoBanner.setAttribute('aria-label', 'Made by Vestaco');
+      vestacoBanner.innerHTML =
+        '<div class="ct-footer-vestaco-line" aria-hidden="true">' +
+          '<span>MADE</span><span>BY</span><span>VESTACO</span>' +
+        '</div>';
+      footerEl.appendChild(vestacoBanner);
     }
 
     function syncOnlineStatus() {
@@ -1349,6 +1601,90 @@
     var navSearchBtn = document.getElementById('ct-nav-search');
     var mobSearchBtn = document.getElementById('ct-mob-search-btn');
     var navKbdBtn = document.getElementById('ct-nav-kbd-btn');
+    var sidebarCloseBtn = document.getElementById('ct-sidebar-close');
+    var sbSearchBox = document.getElementById('ct-sb-search-box');
+    var sbFilterInput = document.getElementById('ct-sb-filter');
+    var sbEmptyEl = document.getElementById('ct-sb-empty');
+    var sbThemeBtn = document.getElementById('ct-sb-theme-btn');
+    var sbKbdBtn = document.getElementById('ct-sb-kbd-btn');
+
+    if (sidebarCloseBtn) {
+      sidebarCloseBtn.addEventListener('click', function () {
+        toggleSidebar();
+      });
+    }
+    if (sbSearchBox && sbFilterInput) {
+      sbSearchBox.addEventListener('click', function () {
+        if (sidebar.classList.contains('is-rail')) {
+          toggleSidebar(isMobileSidebarViewport() ? true : 'open');
+          setTimeout(function () { sbFilterInput.focus(); }, 60);
+        }
+      });
+    }
+    if (sbThemeBtn) {
+      sbThemeBtn.addEventListener('click', function () {
+        var cur = getSavedTheme();
+        var nextIdx = (VALID_THEMES.indexOf(cur) + 1) % VALID_THEMES.length;
+        var nextTheme = applyTheme(VALID_THEMES[nextIdx]);
+        syncThemePills(nextTheme);
+        showToast('Theme: ' + nextTheme.toUpperCase());
+      });
+    }
+    if (sbKbdBtn) {
+      sbKbdBtn.addEventListener('click', openShortcutsModal);
+    }
+    sbBackdrop.addEventListener('click', closeMobileSidebar);
+
+    var sbCatBtns = sidebar.querySelectorAll('.ct-sb-cat-btn');
+    for (var sbc = 0; sbc < sbCatBtns.length; sbc++) {
+      sbCatBtns[sbc].addEventListener('click', function () {
+        var box = this.parentNode;
+        if (!box) return;
+        if (sidebar.classList.contains('is-rail')) {
+          toggleSidebar(isMobileSidebarViewport() ? true : 'open');
+          box.classList.add('is-open');
+          this.setAttribute('aria-expanded', 'true');
+          if (box.scrollIntoView) {
+            setTimeout(function () { box.scrollIntoView({ block: 'nearest' }); }, 60);
+          }
+          return;
+        }
+        var nowOpen = box.classList.toggle('is-open');
+        this.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+      });
+    }
+
+    if (sbFilterInput) {
+      sbFilterInput.addEventListener('input', function () {
+        var q = sbFilterInput.value.trim().toLowerCase();
+        var catBoxes = sidebar.querySelectorAll('.ct-sb-cat');
+        var totalHits = 0;
+        for (var i = 0; i < catBoxes.length; i++) {
+          var box = catBoxes[i];
+          var items = box.querySelectorAll('.ct-sb-tool-link');
+          var catHits = 0;
+          for (var j = 0; j < items.length; j++) {
+            var hay = items[j].getAttribute('data-sb-term') || '';
+            var match = !q || hay.indexOf(q) !== -1;
+            items[j].style.display = match ? 'flex' : 'none';
+            if (match) catHits++;
+          }
+          box.style.display = catHits > 0 ? 'flex' : 'none';
+          var btn = box.querySelector('.ct-sb-cat-btn');
+          if (q) {
+            box.classList.toggle('is-open', catHits > 0);
+            if (btn) btn.setAttribute('aria-expanded', catHits > 0 ? 'true' : 'false');
+          } else {
+            var def = box.getAttribute('data-sb-default') === '1';
+            box.classList.toggle('is-open', def);
+            if (btn) btn.setAttribute('aria-expanded', def ? 'true' : 'false');
+          }
+          totalHits += catHits;
+        }
+        if (sbEmptyEl) sbEmptyEl.style.display = totalHits === 0 ? 'block' : 'none';
+      });
+    }
+
     if (navSearchBtn) navSearchBtn.addEventListener('click', function () { closeMegaMenu(); openCommandPalette(''); });
     if (mobSearchBtn) mobSearchBtn.addEventListener('click', function () { closeMobileMenu(); openCommandPalette(''); });
     if (navKbdBtn) navKbdBtn.addEventListener('click', openShortcutsModal);
@@ -1546,6 +1882,9 @@
         } else if (e.altKey && e.key === 'ArrowRight') {
           var nextEl = document.getElementById('ct-next-tool');
           if (nextEl) { e.preventDefault(); window.location.href = nextEl.getAttribute('href'); }
+        } else if (e.altKey && String(e.key).toLowerCase() === 'b') {
+          e.preventDefault();
+          toggleSidebar();
         } else if (e.altKey && String(e.key).toLowerCase() === 'f') {
           if (activeTool) { e.preventDefault(); toggleFocusMode(); }
         } else if (e.key === 'Escape') {
@@ -1553,13 +1892,18 @@
           else if (kbdModal.classList.contains('is-open')) closeShortcutsModal();
           else if (mega.classList.contains('is-open')) closeMegaMenu();
           else if (mobileMenu.classList.contains('is-open')) closeMobileMenu();
+          else if (document.documentElement.classList.contains('ct-sidebar-mobile-open')) closeMobileSidebar();
           else if (chainMenu && chainMenu.classList.contains('is-open')) chainMenu.classList.remove('is-open');
           else if (iosModal.classList.contains('is-open')) closeIOSGuide();
           else if (document.documentElement.classList.contains('ct-focus-mode')) toggleFocusMode(false);
         }
       });
 
-      window.addEventListener('resize', syncHeaderOffset);
+      window.addEventListener('resize', function () {
+        syncHeaderOffset();
+        if (!isMobileSidebarViewport()) closeMobileSidebar();
+        else syncSidebarRailClass();
+      });
       window.addEventListener('storage', function (e) {
         if (e.key === THEME_KEY) {
           var nextT = getSavedTheme();
@@ -1567,6 +1911,8 @@
           syncThemePills(nextT);
         } else if (e.key === DENSITY_KEY) {
           applyDensity(getDensity());
+        } else if (e.key === SIDEBAR_KEY) {
+          applySidebarState(getSidebarState());
         } else if (e.key === PINS_KEY || e.key === RECENT_KEY) {
           syncPinUI();
         }
@@ -1589,6 +1935,8 @@
     },
     getDensity: getDensity,
     setDensity: applyDensity,
+    getSidebarState: getSidebarState,
+    toggleSidebar: toggleSidebar,
     getSkipSplash: getSkipSplash,
     setSkipSplash: setSkipSplash,
     getAutosave: getAutosave,
